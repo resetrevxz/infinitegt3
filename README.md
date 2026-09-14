@@ -19,12 +19,4 @@ Run `Builds/Windows/InfiniteGT.exe` for the standalone game. Select **Drive** or
 
 Settings include resolution, fullscreen, graphics preset, FOV, audio levels, steering sensitivity, vibration, transmission and HUD. Settings are saved locally.
 
-Important limitations: the car is an original GT-inspired surrogate, not an exact licensed Porsche. Engine sound is synthesized rather than recorded from a real flat-six. Traffic is deliberately basic. Side mirrors have static reflective surfaces; the centre rear-view mirror is live. Physical controller hardware and haptic feel still need a hands-on pass; virtual-device verification is separate. This is a playable development slice, not a completed photorealistic commercial game.
-
-September 14 visual and road milestone:
-- The route now links continuous bends and crests through wooded sections, exposed cuttings and valley views. Roadside detail includes corrugated steel crash barriers with collision, delineators, and bend chevrons.
-- The original car model has an open passenger cell, enclosed footwell, steering column, fuller wheel controls, revised roof framing and a live center display. This fixes the exterior shell intersecting the steering wheel.
-- Lighting, exposure, texture scale and pine LOD/shadow distances have been revised. The primary camera uses SMAA, with motion blur explicitly disabled to keep the close cockpit geometry clear.
-- `Infinite GT > Apply mountain road pass` reapplies the authored scene pass through the Editor. `Infinite GT > Build drive scene` also includes it.
-
-Developer QA modes: launch the executable with `--qa` for straight-road drivetrain/input checks or `--road-qa` for a bounded curved-road run with throttle/brake/steering control. Both explicitly render a 1280x720 camera target and write results beside the build, under `Builds/QA` and `Builds/RoadQA`. Camera captures exclude the screen-space menu/HUD. These modes are not active in normal gameplay. Measurements and limitations are recorded in `QA.md`.
+Important limitations: the car is an original GT-inspired surrogate, not an exact licensed Porsche. Engine sound blends licensed recordings with original synthesis; it is not an authentic GT3 RS recording. Traffic is deliberately basic. Both door mirrors and the centre rear-view mirror show live road views. Physical controller hardware and haptic feel still need a hands-on pass; virtual-device verification is separate. This is a playable development slice, not a completed photorealistic commercial game.

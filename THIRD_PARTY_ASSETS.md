@@ -19,3 +19,11 @@ Legal text: Licenses/CC0-1.0.txt
 The vehicle body, cockpit, wheels, instruments, road geometry, roadside furniture, carbon/alcantara microtextures, and synthesized audio are original work created for this project. The vehicle is an unbranded GT-inspired surrogate, not a licensed or exact Porsche model. No models or audio ripped from commercial games or videos are included.
 
 Unity and its packages retain their own package licenses; they are not covered by the asset CC0 declaration.
+
+## Vehicle and weather audio - September 14
+
+- **Car Go Fast!** - Beetlemuse. Source: https://freesound.org/people/Beetlemuse/sounds/678961/ . CC0 1.0; no attribution required (credit retained voluntarily). Included as processed engine texture using the site's public high-quality MP3 preview. Trimmed into distinct rev regions, filtered, loop-crossfaded, normalized, and blended with original six-cylinder firing-pulse synthesis. Used for the player's loaded/coasting engine bank. The recorded vehicle and RPM are not documented; these are designed layers, not authentic Porsche recordings.
+- **Car tire squeal skid loop** - audible-edge / Tom Haigh; loop edit by qubodup. Source: https://opengameart.org/content/car-tire-squeal-skid-loop . CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ . Attribution required; this notice is distributed with the Windows build. Resampled from 96 kHz to 48 kHz, downmixed, filtered, loop-crossfaded and level-adjusted. Used for slip-dependent tire scrub.
+- **Rain From Inside a Car Loop (1)** - OwlStorm / Ashe Kirk / Owlish Media. Source: https://freesound.org/people/OwlStorm/sounds/541291/ . CC0 1.0 per the creator's explicit license notice; no attribution required (credit retained voluntarily). A 24-second section of the public high-quality MP3 preview was trimmed, loop-crossfaded and normalized. Used for rain heard inside the cockpit.
+
+Wind, rolling noise, gravel texture, firing pulses, shift, suspension and impact transients are original procedural audio authored in `Tools/audio_workshop.py`. No copyrighted video audio or game rips were used. The bank combines recordings and designed layers; it is not claimed to reproduce an exact GT3 RS sound signature.

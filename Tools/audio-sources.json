@@ -1,0 +1,23 @@
+[
+  {
+    "file": "car-rev-beetlemuse.mp3",
+    "url": "https://cdn.freesound.org/previews/678/678961_10334845-hq.mp3",
+    "source": "https://freesound.org/people/Beetlemuse/sounds/678961/",
+    "license": "CC0-1.0",
+    "sha256": "057e4a3990606ea5bda7302f2ae5f0f05c15b4276c2fe0910c26b3f26df744ea"
+  },
+  {
+    "file": "rain-owlstorm.mp3",
+    "url": "https://cdn.freesound.org/previews/541/541291_140737-hq.mp3",
+    "source": "https://freesound.org/people/OwlStorm/sounds/541291/",
+    "license": "CC0-1.0",
+    "sha256": "60b5bda45e5b9973a1767c23a54e0357f546b1dd2974cfc96f9cdb87e55d30e2"
+  },
+  {
+    "file": "tire-scrub-tom-haigh.wav",
+    "url": "https://opengameart.org/sites/default/files/tires_squal_loop.wav",
+    "source": "https://opengameart.org/content/car-tire-squeal-skid-loop",
+    "license": "CC-BY-3.0",
+    "sha256": "2b341cfa20987388fcca9fd91d8be5056cb6c6c54abc2a97846c2be5e5a4f604"
+  }
+]

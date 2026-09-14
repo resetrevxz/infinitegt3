@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c75b6cee828cfd642a14925349b60765, type: 3}
+  m_Name: AudioBank
+  m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTAudioBank
+  rpm:
+  - 1000
+  - 2000
+  - 3400
+  - 5000
+  - 6800
+  - 8700
+  load:
+  - {fileID: 8300000, guid: 7b7528d643f13d441b683adb257b647d, type: 3}
+  - {fileID: 8300000, guid: fc14fbf559393a9458d44ed1f1d1b929, type: 3}
+  - {fileID: 8300000, guid: 1f951ae40173d84489b06b96b9f98fe1, type: 3}
+  - {fileID: 8300000, guid: 9f6821f1d6ecc684bbb84e50207bb37d, type: 3}
+  - {fileID: 8300000, guid: 025545181e91e4c4894500d77b1889fa, type: 3}
+  - {fileID: 8300000, guid: c4969480a1214274f92d05ec7b887acd, type: 3}
+  coast:
+  - {fileID: 8300000, guid: e49d0fe725144864e890fc104cd85a95, type: 3}
+  - {fileID: 8300000, guid: 8510a452280573a47bdcb43520898405, type: 3}
+  - {fileID: 8300000, guid: 7e5d80751776eb946be32233d620e88a, type: 3}
+  - {fileID: 8300000, guid: 839a013f7e2242547be80543de952c65, type: 3}
+  - {fileID: 8300000, guid: df781997b1eb24b48a07089572f68227, type: 3}
+  - {fileID: 8300000, guid: c3ff8f0cce8890643af4b156b041c8bb, type: 3}
+  intake: {fileID: 8300000, guid: 9a37f69659d8cac4bb05e34b71079022, type: 3}
+  wind: {fileID: 8300000, guid: b3a62832221e7864283c145eac0d6e97, type: 3}
+  rolling: {fileID: 8300000, guid: 31497b903e9509a4aba1b2fdd5303bec, type: 3}
+  scrub: {fileID: 8300000, guid: a795e266e1116434d8b7e996168c4c96, type: 3}
+  gravel: {fileID: 8300000, guid: 8856a0300c2f24e46a3ff8e1cd660cf2, type: 3}
+  rain: {fileID: 8300000, guid: 5a4dc66e1b198af4184827b4d507afd6, type: 3}
+  shift: {fileID: 8300000, guid: 15b3472703d2f4d499d82e2b9e6c1251, type: 3}
+  suspension: {fileID: 8300000, guid: 6ab864dd466fdf54089f0147f1fa8751, type: 3}
+  impact: {fileID: 8300000, guid: 3f4d66223a83d1b43a7522f332a6ebc1, type: 3}

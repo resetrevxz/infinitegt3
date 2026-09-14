@@ -1,0 +1,31 @@
+{
+  "durationSeconds": 14.997333333333334,
+  "channels": 2,
+  "segments": {
+    "idle": {
+      "rms": 0.020263,
+      "peak": 0.068024
+    },
+    "loaded_sweep": {
+      "rms": 0.054,
+      "peak": 0.188568
+    },
+    "high_rpm": {
+      "rms": 0.05756,
+      "peak": 0.228485
+    },
+    "coast": {
+      "rms": 0.038507,
+      "peak": 0.182373
+    },
+    "tire_scrub": {
+      "rms": 0.043308,
+      "peak": 0.18338
+    },
+    "rain": {
+      "rms": 0.036327,
+      "peak": 0.141937
+    }
+  },
+  "scope": "Signal energy only. Not an audition or authenticity assessment."
+}

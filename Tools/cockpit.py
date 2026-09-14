@@ -28,7 +28,7 @@ for i in range(32):
 mesh=bpy.data.meshes.new('Dashboard stitched form');mesh.from_pydata(verts,[],faces);mesh.update();o=bpy.data.objects.new('Dashboard',mesh);bpy.context.collection.objects.link(o);o.data.materials.append(leather);smooth(o);md=o.modifiers.new('Soft dashboard','SUBSURF');md.levels=2
 cube('Carbon dashboard fascia',(0,.655,.205),(1.60,.16,.075),carbon,.035)
 # Instrument binnacle and real mesh bezels; live faces are generated in Unity.
-cube('Instrument hood',(-.36,.865,.36),(.71,.155,.30),leather,.072)
+cube('Instrument hood',(-.36,.875,.36),(.69,.105,.26),leather,.049)
 for x,r in [(-.36,.104),(-.59,.071),(-.13,.071)]:
  torus('Instrument bezel',(x,.80,.20),r,.009,metal);rod('Instrument black face',(x,.80,.198),(x,.80,.206),r*.95,black)
 for x in [.25,.59]:
@@ -53,8 +53,8 @@ for side in [-1,1]:
  wheel.append(torus('Mode selector bezel',(side*.089,-.052,-.037),.017,.003,metal))
  wheel.append(rod('Mode selector',(side*.089,-.052,-.038),(side*.089,-.052,-.046),.013,black))
 wheel.append(cube('Wheel badge',(0,-.015,-.035),(.035,.044,.005),metal,.004))
-wheel.append(cube('Wheel hub',(0,-.015,0),(.16,.105,.061),carbon,.023))
-for a,b in [((-.04,-.015,0),(-.15,.018,0)),((.04,-.015,0),(.15,.018,0)),((0,-.055,0),(0,-.149,0))]:wheel.append(rod('Wheel spoke',a,b,.021,metal))
+wheel.append(cube('Wheel hub',(0,-.015,0),(.135,.105,.061),leather,.023))
+for a,b in [((-.04,-.015,0),(-.15,.018,0)),((.04,-.015,0),(.15,.018,0)),((0,-.055,0),(0,-.149,0))]:wheel.append(rod('Wheel spoke',a,b,.014,metal))
 wheel.append(cube('Top centre stitch',(0,.171,0),(.014,.042,.04),red,.002))
 for x in [-.11,.11]:
  wheel.append(cube('Paddle',(x,0,.055),(.027,.12,.012),metal,.007));wheel.append(rod('Wheel control',(x*.64,-.026,-.04),(x*.64,-.026,-.048),.012,black))
@@ -68,6 +68,8 @@ def export(objects,name):
   if name=='Cockpit.fbx' and obj.name.startswith(('Rear view reflection','Mirror insert')):continue
   bpy.ops.object.select_all(action='DESELECT');obj.select_set(True);bpy.context.view_layer.objects.active=obj
   bpy.ops.object.convert(target='MESH')
+  # Give authored lofts and manufactured parts consistent UVs before material batching.
+  bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.cube_project(cube_size=1.0);bpy.ops.object.mode_set(mode='OBJECT')
   key=obj.data.materials[0].name if len(obj.data.materials)==1 else obj.name
   groups.setdefault(key,[]).append(obj)
  for key,items in groups.items():

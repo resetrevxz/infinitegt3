@@ -1,0 +1,128 @@
+[
+  {
+    "name": "engine_load_1000",
+    "seconds": 1.96,
+    "peak": 0.6205583362105633,
+    "rms": 0.2
+  },
+  {
+    "name": "engine_coast_1000",
+    "seconds": 1.96,
+    "peak": 0.4304396964657645,
+    "rms": 0.13
+  },
+  {
+    "name": "engine_load_2000",
+    "seconds": 1.96,
+    "peak": 0.6263610333899289,
+    "rms": 0.20000000000000004
+  },
+  {
+    "name": "engine_coast_2000",
+    "seconds": 1.96,
+    "peak": 0.4557416730428188,
+    "rms": 0.13
+  },
+  {
+    "name": "engine_load_3400",
+    "seconds": 1.96,
+    "peak": 0.7010626104700527,
+    "rms": 0.2
+  },
+  {
+    "name": "engine_coast_3400",
+    "seconds": 1.96,
+    "peak": 0.5468393036650585,
+    "rms": 0.13
+  },
+  {
+    "name": "engine_load_5000",
+    "seconds": 1.96,
+    "peak": 0.5562863524537057,
+    "rms": 0.19999999999999998
+  },
+  {
+    "name": "engine_coast_5000",
+    "seconds": 1.96,
+    "peak": 0.41023168914645897,
+    "rms": 0.13
+  },
+  {
+    "name": "engine_load_6800",
+    "seconds": 1.96,
+    "peak": 0.5853739331577708,
+    "rms": 0.2
+  },
+  {
+    "name": "engine_coast_6800",
+    "seconds": 1.96,
+    "peak": 0.4573884084637737,
+    "rms": 0.13
+  },
+  {
+    "name": "engine_load_8700",
+    "seconds": 1.96,
+    "peak": 0.6432524521451842,
+    "rms": 0.2
+  },
+  {
+    "name": "engine_coast_8700",
+    "seconds": 1.96,
+    "peak": 0.5505281116812586,
+    "rms": 0.13
+  },
+  {
+    "name": "intake",
+    "seconds": 6.0,
+    "peak": 0.5170545669963607,
+    "rms": 0.11999999999999998
+  },
+  {
+    "name": "wind",
+    "seconds": 10.0,
+    "peak": 0.7278515152928691,
+    "rms": 0.16000000000000003
+  },
+  {
+    "name": "road_roll",
+    "seconds": 8.0,
+    "peak": 0.7497494209227861,
+    "rms": 0.16999999999999998
+  },
+  {
+    "name": "gravel",
+    "seconds": 6.0,
+    "peak": 0.88,
+    "rms": 0.12661622994331875
+  },
+  {
+    "name": "rain_cabin",
+    "seconds": 23.4,
+    "peak": 0.88,
+    "rms": 0.07497884408743477
+  },
+  {
+    "name": "tire_scrub",
+    "seconds": 2.94,
+    "peak": 0.683482736477301,
+    "rms": 0.18000000000000002
+  },
+  {
+    "name": "shift",
+    "seconds": 0.16,
+    "peak": 0.88,
+    "rms": 0.11071020162933999
+  },
+  {
+    "name": "suspension",
+    "seconds": 0.2,
+    "peak": 0.8799999999999999,
+    "rms": 0.11495067757918766
+  },
+  {
+    "name": "impact",
+    "seconds": 0.55,
+    "peak": 0.88,
+    "rms": 0.09912072927255117
+  }
+]
