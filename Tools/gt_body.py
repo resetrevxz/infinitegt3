@@ -34,6 +34,14 @@ body=mesh('Sculpted GT body',v,f,paint);bpy.context.view_layer.objects.active=bo
 # Open wheel arches cut through the body, then softened.
 for z in [1.38,-1.077]:
  bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=.405,depth=2.5,location=cv((0,.355,z)),rotation=(0,math.pi/2,0));cut=bpy.context.object;bpy.context.view_layer.objects.active=body;mod=body.modifiers.new('Wheel arch','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=cut;bpy.ops.object.modifier_apply(modifier=mod.name);bpy.data.objects.remove(cut,do_unlink=True)
+# The passenger cell is open above the floor. A closed body loft otherwise cuts through
+# the steering wheel and console when seen from the driver's seat.
+bpy.ops.mesh.primitive_cube_add(size=1,location=cv((0,1.0,-.28)))
+cut=bpy.context.object;cut.scale=(1.55,2.10,1.44)
+bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+bpy.context.view_layer.objects.active=body
+mod=body.modifiers.new('Passenger cell opening','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=cut
+bpy.ops.object.modifier_apply(modifier=mod.name);bpy.data.objects.remove(cut,do_unlink=True)
 bevel=body.modifiers.new('Panel radii','BEVEL');bevel.width=.009;bevel.segments=2;body.modifiers.new('Surface normals','WEIGHTED_NORMAL')
 # Thin splitter, side skirts, cooling slots and rear aero.
 cube('Front splitter',(0,.175,2.08),(1.79,.045,.49),carbon,.035)

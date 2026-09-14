@@ -35,7 +35,7 @@ public class GTCar : MonoBehaviour {
                 lookYaw=Mathf.Lerp(lookYaw,look.x*55,Time.unscaledDeltaTime*5); lookPitch=Mathf.Lerp(lookPitch,-look.y*20,Time.unscaledDeltaTime*5);
             }else{throttle=0;brake=1;steer=0;}
         }
-        if(driverCamera){driverCamera.transform.localRotation=Quaternion.Euler(lookPitch,lookYaw,0);}
+        if(driverCamera){driverCamera.transform.localRotation=Quaternion.Euler(lookPitch+3,lookYaw,0);}
         if(steeringWheel)steeringWheel.localRotation=wheelBase*Quaternion.Euler(0,0,-filteredSteer*170);
         for(int i=0;i<wheels.Length;i++)if(wheelVisuals!=null&&i<wheelVisuals.Length&&wheelVisuals[i]){ wheels[i].GetWorldPose(out var p,out var q);wheelVisuals[i].SetPositionAndRotation(p,q); }
         if(Gamepad.current!=null){float v=driving&&vibration?Mathf.Clamp01(maxSlip*.08f+(absActive?.17f:0)+(shiftTime>0?.12f:0)):0;Gamepad.current.SetMotorSpeeds(v*.65f,v);}
@@ -80,7 +80,7 @@ public class GTCar : MonoBehaviour {
         body.AddForceAtPosition(-transform.up*down*.38f,transform.TransformPoint(new Vector3(0,0,1.38f)));
         body.AddForceAtPosition(-transform.up*down*.62f,transform.TransformPoint(new Vector3(0,0,-1.077f)));
         if(v>.1f)body.AddForce(-velocity.normalized*1450*9.81f*.013f);
-        if(eye){Vector3 desired=new Vector3(Mathf.Clamp(-local.x*.003f,-.014f,.014f),0,Mathf.Clamp(-longitudinalAcceleration*.002f,-.025f,.025f));headOffset=Vector3.Lerp(headOffset,desired,dt*7);eye.localPosition=new Vector3(-.36f,1.09f,-.65f)+headOffset;}
+        if(eye){Vector3 desired=new Vector3(Mathf.Clamp(-local.x*.003f,-.014f,.014f),0,Mathf.Clamp(-longitudinalAcceleration*.002f,-.025f,.025f));headOffset=Vector3.Lerp(headOffset,desired,dt*7);eye.localPosition=new Vector3(-.36f,1.06f,-.86f)+headOffset;}
     }
     void AntiRoll(int l,int r,float strength){float a=1,b=1;bool ga=wheels[l].GetGroundHit(out var ha),gb=wheels[r].GetGroundHit(out var hb);if(ga)a=(-wheels[l].transform.InverseTransformPoint(ha.point).y-wheels[l].radius)/wheels[l].suspensionDistance;if(gb)b=(-wheels[r].transform.InverseTransformPoint(hb.point).y-wheels[r].radius)/wheels[r].suspensionDistance;float f=(a-b)*strength;if(ga)body.AddForceAtPosition(wheels[l].transform.up*-f,wheels[l].transform.position);if(gb)body.AddForceAtPosition(wheels[r].transform.up*f,wheels[r].transform.position);}
     void OnDisable(){Gamepad.current?.SetMotorSpeeds(0,0);}

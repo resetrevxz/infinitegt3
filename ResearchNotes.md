@@ -9,3 +9,7 @@
 - Suitable branded car downloads did not provide a quick, straightforward licensed acquisition path. Chose original unbranded geometry, prioritizing the visible cockpit. No trademark artwork or unverified source car mesh is included.
 - Reproducible art scripts: Tools/cockpit.py, gt_body.py, pine_optimize.py, process_art.py, fern_alpha.py. Authoring entry point: Unity menu Infinite GT > Build drive scene. The scene builder applies the visual refinement and saves Drive.unity.
 - QA mode (--qa) uses virtual Input System devices and actual runtime WheelCollider simulation on a straight route, plus streaming, rain, reverse and pause checks. It does not establish physical gamepad/haptics compatibility or human driving feel.
+
+The September 14 route pass replaces isolated interpolated offsets with an analytic, continuous centreline. Three lateral wavelengths produce linked bends; two vertical wavelengths produce gradual crests. Near terrain follows the road, while distant cross-sections align to world X to reduce mesh folding around bends. Vegetation density, cuttings and valley openings vary continuously with route distance. The road streams generated chunks; it is not yet an object pool.
+
+Car authoring remains original Blender geometry. The passenger-cell boolean is part of `Tools/gt_body.py`, and cockpit/wheel/trim edits are in `Tools/cockpit.py`. No additional third-party source or license was introduced in this pass. The existing Poly Haven CC0 textures, pine, fern and moss-rock sources remain documented in THIRD_PARTY_ASSETS.md.

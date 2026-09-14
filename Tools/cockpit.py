@@ -28,7 +28,7 @@ for i in range(32):
 mesh=bpy.data.meshes.new('Dashboard stitched form');mesh.from_pydata(verts,[],faces);mesh.update();o=bpy.data.objects.new('Dashboard',mesh);bpy.context.collection.objects.link(o);o.data.materials.append(leather);smooth(o);md=o.modifiers.new('Soft dashboard','SUBSURF');md.levels=2
 cube('Carbon dashboard fascia',(0,.655,.205),(1.60,.16,.075),carbon,.035)
 # Instrument binnacle and real mesh bezels; live faces are generated in Unity.
-cube('Instrument hood',(-.36,.85,.33),(.67,.19,.22),leather,.075)
+cube('Instrument hood',(-.36,.865,.36),(.71,.155,.30),leather,.072)
 for x,r in [(-.36,.104),(-.59,.071),(-.13,.071)]:
  torus('Instrument bezel',(x,.80,.20),r,.009,metal);rod('Instrument black face',(x,.80,.198),(x,.80,.206),r*.95,black)
 for x in [.25,.59]:
@@ -41,7 +41,18 @@ for x in [.08,.16,.24]:rod('Console switch',(x,.65,.085),(x,.668,.085),.013,blac
 # Steering wheel separate export, located at origin so Unity rotates it exactly.
 all_cockpit=list(bpy.context.scene.objects)
 wheel=[]
-wheel.append(torus('Wheel rim',(0,0,0),.171,.022,leather))
+rim=torus('Wheel rim',(0,0,0),.174,.025,leather)
+# A subtly flattened bottom and thicker thumb grips give the wheel a manufactured silhouette.
+for vert in rim.data.vertices:
+ if vert.co.y < -.145:vert.co.y=-.145+(vert.co.y+.145)*.32
+wheel.append(rim)
+for side in [-1,1]:
+ wheel.append(cube('Thumb grip',(side*.15,.035,-.001),(.052,.082,.048),leather,.023))
+ wheel.append(cube('Switch spoke',(side*.095,-.016,-.020),(.092,.062,.032),carbon,.015))
+ for j in range(2):wheel.append(cube('Multifunction key',(side*(.075+j*.031),-.012,-.040),(.020,.023,.007),black,.004))
+ wheel.append(torus('Mode selector bezel',(side*.089,-.052,-.037),.017,.003,metal))
+ wheel.append(rod('Mode selector',(side*.089,-.052,-.038),(side*.089,-.052,-.046),.013,black))
+wheel.append(cube('Wheel badge',(0,-.015,-.035),(.035,.044,.005),metal,.004))
 wheel.append(cube('Wheel hub',(0,-.015,0),(.16,.105,.061),carbon,.023))
 for a,b in [((-.04,-.015,0),(-.15,.018,0)),((.04,-.015,0),(.15,.018,0)),((0,-.055,0),(0,-.149,0))]:wheel.append(rod('Wheel spoke',a,b,.021,metal))
 wheel.append(cube('Top centre stitch',(0,.171,0),(.014,.042,.04),red,.002))
@@ -75,12 +86,12 @@ for o in list(bpy.context.selected_objects):bpy.data.objects.remove(o,do_unlink=
 for side in [-1,1]:
  cube('Door upper',(side*.865,.65,-.25),(.10,.22,1.30),leather,.035)
  cube('Door silver trim',(side*.803,.70,-.22),(.012,.015,1.10),metal,.005)
- rod('A pillar',(side*.82,.76,.76),(side*.70,1.32,-.18),.034,leather)
- rod('Windshield seal',(side*.84,.77,.79),(side*.72,1.34,-.16),.008,black)
+ rod('A pillar',(side*.82,.76,.76),(side*.70,1.38,-.18),.034,leather)
+ rod('Windshield seal',(side*.84,.77,.79),(side*.72,1.40,-.16),.008,black)
  cube('Mirror housing',(side*1.02,.82,.50),(.25,.115,.11),paint,.045)
  cube('Mirror insert',(side*1.02,.82,.441),(.20,.078,.01),glass,.022)
-rod('Roof header',(-.70,1.32,-.18),(.70,1.32,-.18),.046,leather)
-cube('Roof lining',(0,1.34,-.84),(1.52,.075,1.30),leather,.025)
+rod('Roof header',(-.70,1.38,-.18),(.70,1.38,-.18),.032,leather)
+cube('Roof lining',(0,1.40,-.88),(1.52,.065,1.40),leather,.025)
 cube('Rear view mirror',(.12,1.185,.45),(.245,.065,.035),black,.014)
 cube('Rear view reflection',(.12,1.185,.426),(.218,.043,.005),glass,.009)
 # Visible sweeping bonnet and fender shoulders.
@@ -97,6 +108,16 @@ for side in [-1,1]:
  rod('Mirror stalk',(side*.85,.72,.45),(side*.98,.80,.51),.020,carbon)
  # A slim sill completes the cockpit enclosure.
  cube('Door sill',(side*.84,.36,-.4),(.13,.25,1.65),carbon,.045)
+# Enclosed footwell and steering column, visible below the rim.
+cube('Footwell carpet',(0,.295,-.29),(1.54,.035,1.96),black,.008)
+cube('Driver knee bolster',(-.39,.49,.22),(.65,.19,.21),leather,.06)
+rod('Steering column',(-.36,.59,.20),(-.36,.655,-.06),.048,black)
+# Recessed passenger display surround and stitched lower console.
+cube('Display surround',(.38,.73,.137),(.51,.168,.028),black,.025)
+cube('Display glass',(.38,.735,.119),(.445,.116,.009),glass,.012)
+for i in range(48):
+ z=-.28+i*.010
+ rod('Console seam',(.307,.660,z),(.307,.660,z+.004),.0008,metal)
 # Small rotary switches and hazard button.
 for x in [.26,.42,.58]:
  torus('Climate dial',(x,.565,.155),.024,.006,metal)

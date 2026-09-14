@@ -53,6 +53,10 @@ PrefabInstance:
       value: Pine
       objectReference: {fileID: 0}
     - target: {fileID: 3018189161845596905, guid: 9f72cb680f8cb6d44832eabc4100591c, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3018189161845596905, guid: 9f72cb680f8cb6d44832eabc4100591c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: abc7f4cbe7948664f94d19ad1cd6abb9, type: 2}
@@ -143,15 +147,15 @@ LODGroup:
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.2
+  - screenRelativeHeight: 0.38
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 3629204676388617180}
-  - screenRelativeHeight: 0.055
+  - screenRelativeHeight: 0.11
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 6636973786533335905}
-  - screenRelativeHeight: 0.008
+  - screenRelativeHeight: 0.012
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 4809892934164803432}
