@@ -20,6 +20,12 @@ public class GTRearMirror:MonoBehaviour {
   var camera=go.AddComponent<Camera>();camera.fieldOfView=fov;camera.nearClipPlane=.15f;camera.farClipPlane=350;camera.cullingMask=~(1<<8);camera.allowMSAA=false;
   var target=new RenderTexture(width,height,24,RenderTextureFormat.ARGBHalf){name=label+" road view"};target.Create();targets.Add(target);camera.targetTexture=target;
   var hd=go.AddComponent<HDAdditionalCameraData>();hd.antialiasing=HDAdditionalCameraData.AntialiasingMode.None;
+  // Mirror pixels do not benefit from full-screen volumetric or screen-space effects.
+  // Keep direct shadows, sky, atmospheric scattering and the same exposure as the driver.
+  hd.customRenderingSettings=true;
+  foreach(var field in new[]{FrameSettingsField.VolumetricClouds,FrameSettingsField.Volumetrics,FrameSettingsField.SSAO,FrameSettingsField.SSR,FrameSettingsField.ContactShadows}){
+   hd.renderingPathCustomFrameSettings.SetEnabled(field,false);hd.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)field]=true;
+  }
   var material=new Material(Shader.Find("HDRP/Unlit")){name=label+" reflection"};material.SetColor("_UnlitColor",Color.white);material.SetTexture("_UnlitColorMap",target);material.SetTextureScale("_UnlitColorMap",new Vector2(-1,1));material.SetTextureOffset("_UnlitColorMap",new Vector2(1,0));materials.Add(material);surface.material=material;
  }
  void OnDestroy(){foreach(var target in targets){if(target){target.Release();Destroy(target);}}foreach(var material in materials)if(material)Destroy(material);}
