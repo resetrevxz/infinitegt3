@@ -1,0 +1,1 @@
+Monotonic and reversible across 1005 samples; full +/-32 degree lock at 0, 80, 160, 250, 320 km/h. Static mapping check only.

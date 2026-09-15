@@ -24,7 +24,7 @@ public class GTRoadQA:MonoBehaviour {
  Application.Quit();
  #endif
  }
- void FixedUpdate(){if(!running)return;double z=road.RouteDistance;float v=car.speed/3.6f,look=Mathf.Max(10,v*.65f);var target=car.transform.InverseTransformPoint(road.Lane(z+look,1.55f));float wheelAngle=Mathf.Atan2(2*2.457f*target.x,look*look)*Mathf.Rad2Deg;float lockAngle=32*Mathf.Lerp(1,.15f,Mathf.Clamp01(car.speed/220));car.steer=Mathf.Clamp(wheelAngle/lockAngle,-1,1);
+ void FixedUpdate(){if(!running)return;double z=road.RouteDistance;float v=car.speed/3.6f,look=Mathf.Max(10,v*.65f);var target=car.transform.InverseTransformPoint(road.Lane(z+look,1.55f));float wheelAngle=Mathf.Atan2(2*2.457f*target.x,look*look)*Mathf.Rad2Deg;car.steer=GTCar.InputForSteeringAngle(wheelAngle,car.speed)/car.sensitivity;
   float bend=Mathf.Abs(Vector3.SignedAngle(road.Tangent(z),road.Tangent(z+45),Vector3.up));float desired=Mathf.Lerp(car.wet?62:83,42,Mathf.InverseLerp(4,18,bend));car.throttle=Mathf.Clamp01((desired-car.speed)*.07f+.13f);car.brake=Mathf.Clamp01((car.speed-desired)*.1f);
   float error=Mathf.Abs(Vector3.Dot(car.transform.position-road.Lane(z,1.55f),road.Right(z)));report.maxLaneError=Mathf.Max(error,report.maxLaneError);report.meanLaneError+=error;report.samples++;report.maxSpeed=Mathf.Max(report.maxSpeed,car.speed);foreach(var wheel in car.wheels)if(!wheel.isGrounded){report.ungroundedSteps++;break;}
  }

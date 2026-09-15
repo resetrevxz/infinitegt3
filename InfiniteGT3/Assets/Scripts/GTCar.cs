@@ -41,13 +41,23 @@ public class GTCar : MonoBehaviour {
         if(Gamepad.current!=null){float v=driving&&vibration?Mathf.Clamp01(maxSlip*.08f+(absActive?.17f:0)+(shiftTime>0?.12f:0)):0;Gamepad.current.SetMotorSpeeds(v*.65f,v);}
     }
     public void Shift(int direction){if(shiftTime>0||gear==0)return; int next=Mathf.Clamp(gear+direction,1,7); float predicted=rpm*ratios[next]/ratios[gear];if(next!=gear&&predicted<9200){gear=next;shiftTime=.095f;}}
+    public const float MaximumSteeringAngle=32;
+    // Reduce centre sensitivity with speed without removing available steering lock.
+    public static float SteeringResponse(float input,float kmh){
+        float exponent=Mathf.Lerp(1,2.6f,Mathf.Clamp01(kmh/220));
+        return Mathf.Sign(input)*Mathf.Pow(Mathf.Clamp01(Mathf.Abs(input)),exponent);
+    }
+    // Test drivers express a desired wheel angle through the same input contract.
+    public static float InputForSteeringAngle(float degrees,float kmh){
+        float exponent=Mathf.Lerp(1,2.6f,Mathf.Clamp01(kmh/220));
+        return Mathf.Sign(degrees)*Mathf.Pow(Mathf.Clamp01(Mathf.Abs(degrees)/MaximumSteeringAngle),1/exponent);
+    }
     void FixedUpdate(){
         float dt=Time.fixedDeltaTime; Vector3 local=transform.InverseTransformDirection(body.linearVelocity); speed=body.linearVelocity.magnitude*3.6f;
         longitudinalAcceleration=(local.z-previousSpeed)/dt; previousSpeed=local.z;
-        filteredSteer=Mathf.MoveTowards(filteredSteer,Mathf.Clamp(steer*sensitivity,-1,1),dt*Mathf.Lerp(2.5f,.8f,speed/250));
-        // Input envelope preserves lock for parking and full physical capability for wheels/controllers.
-        float lockAngle=32*Mathf.Lerp(1,.15f,Mathf.Clamp01(speed/220));
-        wheels[0].steerAngle=filteredSteer*lockAngle;wheels[1].steerAngle=filteredSteer*lockAngle;
+        float steeringTarget=SteeringResponse(Mathf.Clamp(steer*sensitivity,-1,1),speed);
+        filteredSteer=Mathf.MoveTowards(filteredSteer,steeringTarget,dt*2.5f*Mathf.Pow(Mathf.Lerp(1,.22f,Mathf.Clamp01(speed/250)),2));
+        wheels[0].steerAngle=filteredSteer*MaximumSteeringAngle;wheels[1].steerAngle=filteredSteer*MaximumSteeringAngle;
         filteredThrottle=Mathf.MoveTowards(filteredThrottle,throttle,dt*5);
         shiftTime=Mathf.Max(0,shiftTime-dt);
         float wrpm=(Mathf.Abs(wheels[2].rpm)+Mathf.Abs(wheels[3].rpm))*.5f;

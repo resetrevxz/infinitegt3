@@ -1648,7 +1648,7 @@ WheelCollider:
   m_SuspensionDistance: 0.2
   m_ForceAppPointDistance: 0.2
   m_Mass: 24
-  m_WheelDampingRate: 0.35
+  m_WheelDampingRate: 0.1
   m_ForwardFriction:
     m_ExtremumSlip: 0.22
     m_ExtremumValue: 1
@@ -2687,7 +2687,7 @@ WheelCollider:
   m_SuspensionDistance: 0.2
   m_ForceAppPointDistance: 0.2
   m_Mass: 20
-  m_WheelDampingRate: 0.35
+  m_WheelDampingRate: 0.1
   m_ForwardFriction:
     m_ExtremumSlip: 0.22
     m_ExtremumValue: 1
@@ -2848,7 +2848,7 @@ WheelCollider:
   m_SuspensionDistance: 0.2
   m_ForceAppPointDistance: 0.2
   m_Mass: 24
-  m_WheelDampingRate: 0.35
+  m_WheelDampingRate: 0.1
   m_ForwardFriction:
     m_ExtremumSlip: 0.22
     m_ExtremumValue: 1
@@ -7944,7 +7944,7 @@ WheelCollider:
   m_SuspensionDistance: 0.2
   m_ForceAppPointDistance: 0.2
   m_Mass: 20
-  m_WheelDampingRate: 0.35
+  m_WheelDampingRate: 0.1
   m_ForwardFriction:
     m_ExtremumSlip: 0.22
     m_ExtremumValue: 1

@@ -1,0 +1,15 @@
+{
+    "scope": "Offscreen 1280x720 curved-road QA; input controller drives real WheelColliders; not a human handling review",
+    "distance": 919.6064453125,
+    "maxLaneError": 0.1784909963607788,
+    "meanLaneError": 0.06408780813217163,
+    "maxSpeed": 83.63597869873047,
+    "renderedFps": 63.01896667480469,
+    "samples": 2294,
+    "ungroundedSteps": 0,
+    "errors": 0,
+    "rebaseCount": 1,
+    "chunksBuilt": 19,
+    "completed": true,
+    "wetSegment": true
+}
