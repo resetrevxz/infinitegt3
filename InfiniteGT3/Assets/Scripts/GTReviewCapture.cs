@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections;
 using UnityEngine;
 namespace InfiniteGT {
 // Explicit offscreen rendering keeps graphics QA meaningful even when the OS window is hidden.
@@ -7,7 +8,13 @@ public class GTReviewCapture:MonoBehaviour {
  public Camera cameraToRender; public int renderedFrames; public float renderSeconds;
  RenderTexture target;
  void Awake(){target=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);target.Create();}
- void LateUpdate(){if(!cameraToRender)return;Canvas.ForceUpdateCanvases();foreach(var other in Camera.allCameras)if(other!=cameraToRender&&other.targetTexture)other.Render();var previous=cameraToRender.targetTexture;cameraToRender.targetTexture=target;cameraToRender.Render();cameraToRender.targetTexture=previous;renderedFrames++;renderSeconds+=Time.unscaledDeltaTime;}
+ IEnumerator Start(){
+  // World-space UI batches are finalized after LateUpdate. Rendering earlier can
+  // pair the current car pose with stale Canvas matrices and hide moving gauges.
+  var endOfFrame=new WaitForEndOfFrame();
+  while(true){yield return endOfFrame;RenderFrame();}
+ }
+ void RenderFrame(){if(!cameraToRender)return;Canvas.ForceUpdateCanvases();foreach(var other in Camera.allCameras)if(other!=cameraToRender&&other.targetTexture)other.Render();var previous=cameraToRender.targetTexture;cameraToRender.targetTexture=target;cameraToRender.Render();cameraToRender.targetTexture=previous;renderedFrames++;renderSeconds+=Time.unscaledDeltaTime;}
  public void Save(string path){var previous=RenderTexture.active;RenderTexture.active=target;var texture=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);texture.ReadPixels(new Rect(0,0,target.width,target.height),0,0);texture.Apply();File.WriteAllBytes(path,texture.EncodeToPNG());Destroy(texture);RenderTexture.active=previous;}
  void OnDestroy(){if(target){target.Release();Destroy(target);}}
 }
