@@ -27,3 +27,8 @@ Unity and its packages retain their own package licenses; they are not covered b
 - **Rain From Inside a Car Loop (1)** - OwlStorm / Ashe Kirk / Owlish Media. Source: https://freesound.org/people/OwlStorm/sounds/541291/ . CC0 1.0 per the creator's explicit license notice; no attribution required (credit retained voluntarily). A 24-second section of the public high-quality MP3 preview was trimmed, loop-crossfaded and normalized. Used for rain heard inside the cockpit.
 
 Wind, rolling noise, gravel texture, firing pulses, shift, suspension and impact transients are original procedural audio authored in `Tools/audio_workshop.py`. No copyrighted video audio or game rips were used. The bank combines recordings and designed layers; it is not claimed to reproduce an exact GT3 RS sound signature.
+# Original Blender GT3 RS model — September 2026
+
+`Tools/gt3rs.py`, `ArtSource/GT3RS.blend`, `ArtSource/GT3RS-Assembled.blend` and `Assets/Art/Models/GT3RS.fbx` are original procedural modelling work for this project. No third-party car mesh, badge image, texture or Blender script was downloaded. The assembled source reuses this repository's original cockpit, steering and wheel meshes.
+
+Visual reference: Porsche Newsroom, [Purpose-built for performance: the new Porsche 911 GT3 RS](https://newsroom.porsche.com/en_US/2022/products/porsche-911-gt3-rs-world-premiere-29439.html). Used to identify design features (bonnet outlets, swan-neck rear wing, roof fins); the reference media is not redistributed. Model dimensions and detailing are approximate. Porsche and its model names are third-party trademarks; no manufacturer endorsement is claimed. Authoring commands disable Blender automatic script execution.

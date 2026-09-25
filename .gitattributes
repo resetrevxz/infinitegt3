@@ -3,6 +3,12 @@
 *.py text eol=lf
 *.md text eol=lf
 *.fbx binary
+*.blend binary
 *.png binary
 *.jpg binary
 *.exr binary
+# Unity's serializer writes blank values with a trailing space.
+*.unity whitespace=-blank-at-eol
+*.prefab whitespace=-blank-at-eol
+*.mat whitespace=-blank-at-eol
+*.meta whitespace=-blank-at-eol

@@ -12,6 +12,7 @@ AssetDownloads/
 BlenderWork/
 Temp/
 *.log
+*.blend1
 
 **/Assets/Screenshots/
 **/Assets/Screenshots.meta

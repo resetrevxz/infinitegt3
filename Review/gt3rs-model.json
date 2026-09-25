@@ -1,0 +1,7 @@
+{
+  "blender": "5.2.1 LTS",
+  "source": "Original geometry; official Porsche photos used as visual reference only",
+  "meshes": 11,
+  "triangles": 57872,
+  "feature": "Separate RS_WingFlap hinge; existing Unity cockpit and all three mirrors retained"
+}
