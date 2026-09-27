@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 26479135}
   - component: {fileID: 26479134}
+  - component: {fileID: 26479136}
   m_Layer: 0
   m_Name: Foothill route
   m_TagString: Untagged
@@ -148,6 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21086ae9cd2499e4c93f88c2baef7fac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTRoad
+  environment: {fileID: 26479136}
   car: {fileID: 334261993}
   asphalt: {fileID: 2100000, guid: 87f539b331a6b3241afe683239c0a0a7, type: 2}
   shoulder: {fileID: 2100000, guid: 68799856545685c44b953f368b6ae200, type: 2}
@@ -166,6 +168,7 @@ MonoBehaviour:
   rebaseCount: 0
   chunksBuilt: 0
   wetness: 0
+  terrainSurface: {fileID: 2100000, guid: b7aa5c7f41692b0448c9bc274469c2bd, type: 2}
 --- !u!4 &26479135
 Transform:
   m_ObjectHideFlags: 0
@@ -181,6 +184,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &26479136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26479133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f1a3646e781fd14cbf28443478b2a0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTEnvironment
+  windCompute: {fileID: 7200000, guid: b0d6ec09fcc9db44a87a82aa16c1b345, type: 3}
+  road: {fileID: 26479134}
+  weather: {fileID: 1250198361}
+  trees:
+  - {fileID: 8473830961540596619, guid: 080aa4f86d775d84398b409c55dacdfa, type: 3}
+  - {fileID: 4421257955030492082, guid: f428fbb1dd572944a9e64e781c6c584f, type: 3}
+  - {fileID: 382964780246983767, guid: 8e622dc07f32d7f4da5d7e3188581fa3, type: 3}
+  rocks:
+  - {fileID: 5802564110201421940, guid: aea736bb42967a94eb397581ce74a1b5, type: 3}
+  - {fileID: 8136677601768197115, guid: c93adc3a407040f48876c3f034ac52e2, type: 3}
+  - {fileID: 4029615782395426209, guid: 5c6709ab5e8a0f646a19b1696f66983b, type: 3}
+  - {fileID: 5816304979622277463, guid: 56e0531ce6aeb1a46bbef39ea1dbd7fa, type: 3}
+  shrub: {fileID: 5986288658102181785, guid: 756e979d04b01de4d935c7cf28eb1c7a, type: 3}
+  shortGrass: {fileID: 6683469424219394245, guid: 97ba12e237eaf0f4b8968af494a44bd0, type: 3}
+  tallGrass: {fileID: 1125111560154148995, guid: 31c6cdf6e87a0f046b9ebe3e714e2147, type: 3}
+  fern: {fileID: 4097493118517141597, guid: bfcbdf9ef6192de419a6f47fca7f8ab8, type: 3}
+  dryGrassMaterial: {fileID: 2100000, guid: 1033e6cd11c295c4389c31862aaa3e0d, type: 2}
 --- !u!1 &48755039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1296,6 +1328,7 @@ MonoBehaviour:
   eye: {fileID: 1493788007}
   driverCamera: {fileID: 1399835820}
   body: {fileID: 334261994}
+  wetness: 0
   automatic: 1
   vibration: 1
   driving: 1
@@ -1427,8 +1460,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 334261992}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.0012387456, y: -0.14675714, z: -0.00018378481, w: 0.9891718}
-  m_LocalPosition: {x: 15.269807, y: 8.91857, z: 2250.45}
+  m_LocalRotation: {x: -0.006405189, y: -0.043229613, z: -0.00027715863, w: 0.9990446}
+  m_LocalPosition: {x: 69.16736, y: 12.569879, z: 1470.1339}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3543,6 +3576,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1250198360}
   - component: {fileID: 1250198359}
+  - component: {fileID: 1250198361}
   m_Layer: 0
   m_Name: Drive session
   m_TagString: Untagged
@@ -3562,6 +3596,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 358a2ec2f8994a045be616424bb78123, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTSession
+  weather: {fileID: 1250198361}
   car: {fileID: 334261993}
   road: {fileID: 26479134}
   sun: {fileID: 2137937239}
@@ -3570,11 +3605,13 @@ MonoBehaviour:
   menu: 0
   paused: 0
   settings: 0
-  hud: 1
   masterVolume: 0.7
   engineVolume: 0.8
   environmentVolume: 0.6
   fov: 64
+  antialiasing: 2
+  vsync: 0
+  motionBlur: 0
   graphics: 1
   fullscreen: 1
 --- !u!4 &1250198360
@@ -3592,6 +3629,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1250198361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1250198358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72ce75114e12be645a36fca33a66693c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTWeather
+  session: {fileID: 1250198359}
+  wetRoadMaskSource: {fileID: 2100000, guid: 19474e24fc1da7c49ad61b532c2bc397, type: 2}
+  puddleMaterial: {fileID: 2100000, guid: b04e4915a3e5d1840b880592ed59bf1a, type: 2}
+  lightningMaterial: {fileID: 2100000, guid: 63bde078e79e23b4594f6ffd3bf33555, type: 2}
+  groundMaterials:
+  - {fileID: 2100000, guid: ada48053d095ab04ab2ef140b4480ceb, type: 2}
+  - {fileID: 2100000, guid: d0591fe80f5b17b4aa5d4948370783ee, type: 2}
+  - {fileID: 2100000, guid: eb2c61827f29cd54dbc5fd9bf011ef6e, type: 2}
+  - {fileID: 2100000, guid: 9229e703411e55b4bb8a1e0561c7681c, type: 2}
+  - {fileID: 2100000, guid: a15017c866647674f83c74ab99bea34a, type: 2}
+  - {fileID: 2100000, guid: b01f55d700bda0c4db291b079eb0c42d, type: 2}
+  thunder: {fileID: 8300000, guid: fa4b06086bf6a9347a596b72297bcd78, type: 3}
+  dryDuration: {x: 100, y: 210}
+  rainDuration: {x: 75, y: 155}
+  transitionSeconds: 38
 --- !u!1 &1373978736
 GameObject:
   m_ObjectHideFlags: 0
@@ -3863,7 +3927,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   volumeAnchorOverride: {fileID: 0}
-  antialiasing: 3
+  antialiasing: 2
   SMAAQuality: 2
   dithering: 0
   stopNaNs: 0
@@ -6246,7 +6310,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.7, g: 0.76, b: 0.8, a: 0.25}
+      maxColor: {r: 0.72, g: 0.81, b: 0.88, a: 0.48}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -6411,7 +6475,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 1800
+    maxNumParticles: 2300
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -9003,7 +9067,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 0.94, b: 0.83, a: 1}
+  m_Color: {r: 1, g: 0.985, b: 0.94, a: 1}
   m_Intensity: 62000
   m_Range: 10
   m_SpotAngle: 30
@@ -9207,7 +9271,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2137937238}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.21326295, y: -0.39549848, z: 0.09495078, w: 0.8883041}
+  m_LocalRotation: {x: -0.26709485, y: 0.38896415, z: -0.11891826, w: -0.8736279}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

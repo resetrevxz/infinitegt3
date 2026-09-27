@@ -1,0 +1,16 @@
+#pragma kernel BendVegetation
+RWByteAddressBuffer _Positions;
+StructuredBuffer<float4> _Rest;
+StructuredBuffer<float> _Phase;
+uint _Count, _Stride, _PositionOffset;
+float _TimeNow, _Speed, _Flex;
+float3 _Direction;
+[numthreads(64,1,1)]
+void BendVegetation(uint3 id : SV_DispatchThreadID)
+{
+ uint i=id.x;if(i>=_Count)return;
+ float4 root=_Rest[i];float phase=_Phase[i];
+ float wave=(.60+sin(_TimeNow*(1.35+_Speed*.045)+phase)*.27+sin(_TimeNow*2.7+phase*1.7)*.13)*_Flex*saturate(_Speed/12);
+ float bend=root.w*wave;float3 position=root.xyz+_Direction*bend-float3(0,bend*bend*.18,0);
+ _Positions.Store3(i*_Stride+_PositionOffset,asuint(position));
+}

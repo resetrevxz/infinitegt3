@@ -1,0 +1,213 @@
+{
+  "license": "CC0 https://polyhaven.com/license",
+  "models": [
+    {
+      "name": "Fir",
+      "source": "fir_tree_01",
+      "object": "fir_tree_01_c_LOD2",
+      "triangles": [
+        12604,
+        4301,
+        4301
+      ],
+      "materials": [
+        "fir_tree_01_bark",
+        "fir_tree_01_twig",
+        "fir_tree_01_dead_branches",
+        "fir_tree_01_trunk_c"
+      ]
+    },
+    {
+      "name": "Broadleaf",
+      "source": "tree_small_02",
+      "object": "tree_small_02_LOD1",
+      "triangles": [
+        13612,
+        13612,
+        13612
+      ],
+      "materials": [
+        "tree_small_02_branches",
+        "tree_small_02_leaves",
+        "tree_small_02_trunk"
+      ]
+    },
+    {
+      "name": "Granite",
+      "source": "rock_09",
+      "object": "rock_09_LOD2",
+      "triangles": [
+        2172,
+        682
+      ],
+      "materials": [
+        "rock_09"
+      ]
+    },
+    {
+      "name": "MossBoulderA",
+      "source": "rock_moss_set_02",
+      "object": "rock_moss_set_02_rock07",
+      "triangles": [
+        2160,
+        588
+      ],
+      "materials": [
+        "rock_moss_set_02"
+      ]
+    },
+    {
+      "name": "MossBoulderB",
+      "source": "rock_moss_set_02",
+      "object": "rock_moss_set_02_rock10",
+      "triangles": [
+        1760,
+        480
+      ],
+      "materials": [
+        "rock_moss_set_02"
+      ]
+    },
+    {
+      "name": "MossBoulderC",
+      "source": "rock_moss_set_02",
+      "object": "rock_moss_set_02_rock11",
+      "triangles": [
+        1760,
+        480
+      ],
+      "materials": [
+        "rock_moss_set_02"
+      ]
+    },
+    {
+      "name": "Shrub",
+      "source": "wild_rooibos_bush",
+      "object": "wild_rooibos_bush_a_LOD3",
+      "triangles": [
+        2250,
+        599
+      ],
+      "materials": [
+        "wild_rooibos_bush_twigs",
+        "wild_rooibos_bush_leaves",
+        "wild_rooibos_bush"
+      ]
+    },
+    {
+      "name": "GrassShort",
+      "source": "grass_medium_01",
+      "object": "grass_medium_01_mid_b_LOD2",
+      "triangles": [
+        334
+      ],
+      "materials": [
+        "grass_medium_01"
+      ]
+    },
+    {
+      "name": "GrassTall",
+      "source": "grass_medium_01",
+      "object": "grass_medium_01_tall_a_LOD1",
+      "triangles": [
+        163
+      ],
+      "materials": [
+        "grass_medium_01"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "fir_tree_01_bark",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "fir_tree_01"
+    },
+    {
+      "name": "fir_tree_01_trunk_a",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "fir_tree_01"
+    },
+    {
+      "name": "fir_tree_01_trunk_b",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "fir_tree_01"
+    },
+    {
+      "name": "fir_tree_01_trunk_c",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "fir_tree_01"
+    },
+    {
+      "name": "fir_tree_01_twig",
+      "alpha": true,
+      "normal": true,
+      "mask": true,
+      "source": "fir_tree_01"
+    },
+    {
+      "name": "tree_small_02_branch",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "tree_small_02"
+    },
+    {
+      "name": "tree_small_02",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "tree_small_02"
+    },
+    {
+      "name": "tree_small_02_leaves",
+      "alpha": true,
+      "normal": true,
+      "mask": true,
+      "source": "tree_small_02"
+    },
+    {
+      "name": "rock_09",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "rock_09"
+    },
+    {
+      "name": "rock_moss_set_02",
+      "alpha": false,
+      "normal": true,
+      "mask": true,
+      "source": "rock_moss_set_02"
+    },
+    {
+      "name": "wild_rooibos_bush",
+      "alpha": true,
+      "normal": true,
+      "mask": true,
+      "source": "wild_rooibos_bush"
+    },
+    {
+      "name": "grass_medium_01",
+      "alpha": true,
+      "normal": true,
+      "mask": true,
+      "source": "grass_medium_01"
+    },
+    {
+      "name": "grass_medium_01_dry",
+      "alpha": false,
+      "normal": false,
+      "mask": false,
+      "source": "grass_medium_01"
+    }
+  ]
+}

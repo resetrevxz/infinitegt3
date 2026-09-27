@@ -32,3 +32,21 @@ Wind, rolling noise, gravel texture, firing pulses, shift, suspension and impact
 `Tools/gt3rs.py`, `ArtSource/GT3RS.blend`, `ArtSource/GT3RS-Assembled.blend` and `Assets/Art/Models/GT3RS.fbx` are original procedural modelling work for this project. No third-party car mesh, badge image, texture or Blender script was downloaded. The assembled source reuses this repository's original cockpit, steering and wheel meshes.
 
 Visual reference: Porsche Newsroom, [Purpose-built for performance: the new Porsche 911 GT3 RS](https://newsroom.porsche.com/en_US/2022/products/porsche-911-gt3-rs-world-premiere-29439.html). Used to identify design features (bonnet outlets, swan-neck rear wing, roof fins); the reference media is not redistributed. Model dimensions and detailing are approximate. Porsche and its model names are third-party trademarks; no manufacturer endorsement is claimed. Authoring commands disable Blender automatic script execution.
+
+## Living environment — September 24
+
+All new sourced model and surface data below are CC0 1.0 under https://polyhaven.com/license . Source Blender files are opened with automatic script execution disabled. Models are normalized, decimated into LODs and converted to FBX; color/alpha, normals and HDRP masks are repacked. Raw downloads stay outside Git.
+
+| Asset | Creator | Source | Use |
+|---|---|---|---|
+| Fir Tree 01 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fir_tree_01 | Fir C, three LODs |
+| Tree Small 02 | Rico Cilliers | https://polyhaven.com/a/tree_small_02 | Broadleaf tree, three LODs |
+| Rock 09 | Jenelle van Heerden | https://polyhaven.com/a/rock_09 | Small granite stone |
+| Rock Moss Set 02 | Kless Gyzen | https://polyhaven.com/a/rock_moss_set_02 | Three distinct mossy boulders |
+| Wild Rooibos Bush | James Ray Cock, Jenelle van Heerden | https://polyhaven.com/a/wild_rooibos_bush | Low shrub, stylized foothill use |
+| Grass Medium 01 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/grass_medium_01 | Separate short and tall scanned tufts |
+| Brown Mud Dry | Rob Tuytel | https://polyhaven.com/a/brown_mud_dry | Exposed and damp soil patches |
+| Forest Ground 04 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/forest_ground_04 | Moss/forest floor patches |
+| Gravel Ground 01 | Rob Tuytel | https://polyhaven.com/a/gravel_ground_01 | Gravel patches |
+
+Wetness distribution, water ripple/edge textures, lightning geometry and thunder synthesis are original procedural work in `Tools/environment_surfaces.py` and `GTWeather.cs`. Existing CC0 Forest Floor and Leafy Grass textures supply leaf-litter and dead-grass patches. No downloaded code is executed.

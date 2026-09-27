@@ -8,6 +8,7 @@ public class GTCar : MonoBehaviour {
     public Transform steeringWheel, eye;
     public Camera driverCamera;
     public Rigidbody body;
+    public float wetness;
     public bool automatic=true, vibration=true, driving, wet, externalInput;
     public float throttle, brake, steer, sensitivity=1, rpm=1000, speed, longitudinalAcceleration, maxSlip;
     public bool tcActive, absActive;
@@ -72,8 +73,8 @@ public class GTCar : MonoBehaviour {
         for(int i=0;i<4;i++){
             var w=wheels[i];bool grounded=w.GetGroundHit(out WheelHit hit);
             float slip=grounded?Mathf.Abs(hit.forwardSlip):0;maxSlip=Mathf.Max(maxSlip,slip,grounded?Mathf.Abs(hit.sidewaysSlip):0);
-            var ff=w.forwardFriction;ff.stiffness=grip*(wet?.70f:1);w.forwardFriction=ff;
-            var sf=w.sidewaysFriction;sf.stiffness=grip*(wet?.69f:1);w.sidewaysFriction=sf;
+            var ff=w.forwardFriction;ff.stiffness=grip*Mathf.Lerp(1,.70f,wetness);w.forwardFriction=ff;
+            var sf=w.sidewaysFriction;sf.stiffness=grip*Mathf.Lerp(1,.69f,wetness);w.sidewaysFriction=sf;
             float motor=i<2?0:drive*.5f+(i==2?-diff:diff);
             if(i>=2&&slip>.24f&&throttle>0&&grounded){motor*=Mathf.Clamp(1-(slip-.24f)*1.3f,.20f,1);tcActive=true;}
             w.motorTorque=motor;

@@ -11,3 +11,16 @@ Visual priorities: 6.2 m asphalt, low driver eye, detailed dark cockpit, cool di
 ## September 20: Blender GT3 RS integration
 
 Author an original approximation of the 992 GT3 RS in Blender, using Porsche's public visual references without downloading third-party vehicle geometry. Preserve the existing GTCar root, four WheelColliders, wheel visuals, cockpit, animated steering, dashboard, three live mirrors, audio, rain, input, menus and road streaming. Build an independently replaceable exterior with curved fenders, radiator outlets, roof/rear cabin, aero surfaces and a separately pivoted rear wing flap. Add headlight switching and visual wing actuation; these are presentation controls and do not alter the calibrated vehicle forces. Unity creates and saves materials, scene bindings and the vehicle prefab through the live Editor. Retain the reproducible Blender source and editable blend file. Validate import structure, feature references, actual driving and native-window presentation; report observations separately from real-Porsche dimensions or performance targets.
+
+## September 24: living environment
+
+GTWeather owns automatic dry/rain scheduling, precipitation, surface wetness, fog, sunlight, clouds, lightning and wind. The public WindSpeed, WindDirection and WindVelocity properties use SI units; `_GTWind` and `_GTWetness` globals are available to future shaders. No weather or HUD input is exposed. Weather and vegetation stop advancing during pause. Review-only API calls support the existing calibration harness.
+
+GTEnvironment decorates deterministic 160 m route chunks with mixed species, collidable trunks/rocks/stems, static ferns, grass and six irregular ground covers. GTWindPatch batches foliage by material in 40 m cells, pins roots and uses a compute shader to bend the existing HDRP-lit mesh vertex buffer with shared wind; close vegetation animates and distant grass is culled. Generated meshes follow chunk lifetime and origin shifts. Puddles share one runtime material and drain more slowly than the rain stops. Terrain overlays sample the actual terrain triangle surface. Ground materials and the asphalt are runtime copies; gameplay never dirties project assets.
+
+Performance follow-up: preserve density, models, texture resolution, shadows and effects. Enable GPU occlusion culling for fully hidden instances; schedule scenery generation ahead of the car in small frame budgets and cache source mesh data. The initial occupied chunk is built before play begins. TAA defaults on; SMAA/off, V-sync and motion blur are menu-only preferences. Diagnostic screenshots no longer double-render every frame.
+
+
+## September 27: same-detail optimization and foliage shading
+
+Cache plant prefab submeshes after compacting indices and resolving material/transform bindings; per-instance scatter only transforms cached attributes and appends indices. Submit static road furniture in 40 m material groups while retaining individual contact boxes. Skip unchanged weather property writes, retaining per-frame transitions. Preserve alpha coverage through foliage mip levels and use thin-leaf transmission. A three-layer HDRP ground surface blends from verge litter to meadow and slope-dependent rock using deterministic vertex weights; runtime material copies respond to wetness.

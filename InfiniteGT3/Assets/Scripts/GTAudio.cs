@@ -52,7 +52,7 @@ public class GTAudio:MonoBehaviour {
   engineFilter.cutoffFrequency=Mathf.Lerp(3400,9500,engineLoad);
   Volume(intake,Mathf.Pow(engineLoad,1.5f)*Mathf.InverseLerp(1800,8500,car.rpm)*session.engineVolume*.20f*drive,dt);
   intake.pitch=.75f+car.rpm/14000;
-  WindLevel=Mathf.Pow(Mathf.Clamp01(car.speed/280),1.7f)*session.environmentVolume*.64f*drive;
+  WindLevel=(session.weather?session.weather.WindSpeed/12*.14f*session.environmentVolume*drive:0)+Mathf.Pow(Mathf.Clamp01(car.speed/280),1.7f)*session.environmentVolume*.64f*drive;
   Volume(wind,WindLevel,dt,3);
   Volume(rolling,Mathf.Sqrt(Mathf.Clamp01(car.speed/160))*session.environmentVolume*.33f*(1-offroad*.65f)*drive,dt);
   rolling.pitch=.70f+Mathf.Clamp01(car.speed/240)*.65f;
@@ -60,7 +60,7 @@ public class GTAudio:MonoBehaviour {
   Volume(scrub,ScrubLevel,dt,12);scrub.pitch=Mathf.Lerp(.85f,1.05f,Mathf.Clamp01(car.speed/140));
   OffroadLevel=offroad*Mathf.InverseLerp(2,80,car.speed)*session.environmentVolume*.65f*drive;
   Volume(gravel,OffroadLevel,dt,10);gravel.pitch=.70f+Mathf.Clamp01(car.speed/100)*.5f;
-  Volume(rain,(car.wet?.70f:0)*session.environmentVolume*drive,dt,2);
+  Volume(rain,(session.weather?session.weather.RainAmount*.70f:0)*session.environmentVolume*drive,dt,2);
   impactCooldown=Mathf.Max(0,impactCooldown-dt);suspensionCooldown=Mathf.Max(0,suspensionCooldown-dt);
  }
  void FixedUpdate(){

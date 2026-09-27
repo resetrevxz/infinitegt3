@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace InfiniteGT {
 public class GTRoad : MonoBehaviour {
- public GTCar car; public Material asphalt, shoulder, meadow, rock, marking, postWhite, postBlack, guardrail;
+ public GTEnvironment environment; public GTCar car; public Material asphalt, shoulder, meadow, rock, marking, postWhite, postBlack, guardrail;
  public GameObject treePrefab, fernPrefab, rockPrefab; public double origin; public bool endless=true,calibration; public int rebaseCount, chunksBuilt; public float wetness;
+ public Material terrainSurface;
  public const int ChunkLength=160; public const float Width=6.2f;
  readonly Dictionary<int,GameObject> chunks=new Dictionary<int,GameObject>();
+ readonly Dictionary<(Material material,int cell),List<CombineInstance>> furniture=new Dictionary<(Material,int),List<CombineInstance>>();Mesh furnitureCube;
  public double RouteDistance=>origin+(car?(car.body?car.body.position.z:car.transform.position.z):0);
  public static float Smooth(float t){return t*t*t*(t*(t*6-15)+10);}
  static float Key(int i,int seed,float range){unchecked{uint n=(uint)(i*374761393+seed*668265263);n=(n^(n>>13))*1274126177;n^=n>>16;return (n%10000/9999f*2-1)*range;}}
@@ -31,12 +33,20 @@ public class GTRoad : MonoBehaviour {
   float ridge=Mathf.SmoothStep(0,1,Mathf.InverseLerp(90,740,a))*(95+155*Mathf.PerlinNoise((float)(z%100000)*.0014f+77,a*.002f));
   return -.09f+verge*(near+n*2.3f)+ridge;
  }
- Vector3 TerrainPoint(double z,float x){
+ public Vector3 TerrainPoint(double z,float x){
   // Far terrain uses world-aligned sections, avoiding folded meshes on the outside of a bend.
   var offset=Vector3.Lerp(Right(z)*x,Vector3.right*x,Mathf.SmoothStep(0,1,Mathf.InverseLerp(30,150,Mathf.Abs(x))));
   return Sample(z)+offset+Vector3.up*TerrainHeight(z,x);
  }
- void Start(){int c=(int)Math.Floor(RouteDistance/ChunkLength);for(int i=c-3;i<=c+10;i++)Create(i);}
+ static readonly float[] surfaceCross={3.7f,4.6f,6,8,11,16,23,33,48,70,100,150,220,330,480,700,1000,1400};
+ public Vector3 SurfacePoint(double z,float x){
+  if(Mathf.Abs(x)<3.7f)return Lane(z,x)+Vector3.up*(Mathf.Abs(x)<3.1f?0:-.025f);
+  var cross=surfaceCross;int k=0;float ax=Mathf.Abs(x);while(k<cross.Length-2&&ax>cross[k+1])k++;
+  double z0=Math.Floor(z/4)*4;float u=Mathf.InverseLerp(cross[k],cross[k+1],ax),v=(float)(z-z0)/4;float sign=Mathf.Sign(x);
+  var a=TerrainPoint(z0,sign*cross[k]);var b=TerrainPoint(z0,sign*cross[k+1]);var c=TerrainPoint(z0+4,sign*cross[k]);var d=TerrainPoint(z0+4,sign*cross[k+1]);
+  return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+ }
+ void Start(){int c=(int)Math.Floor(RouteDistance/ChunkLength);Create(c);for(int i=c-3;i<=c+10;i++)if(i!=c)Create(i);}
  void Update(){if(!car)return; int current=(int)Math.Floor(RouteDistance/ChunkLength);
    if(endless){for(int i=current-3;i<=current+10;i++){if(!chunks.ContainsKey(i)){Create(i);break;}}
    int remove=int.MinValue;foreach(var c in chunks)if(c.Key<current-4||c.Key>current+12){remove=c.Key;break;}
@@ -67,9 +77,11 @@ public class GTRoad : MonoBehaviour {
      if(j<40&&k<last){int a=j*(nx+1)+k-first;if(side>0)t.AddRange(new[]{a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2});else t.AddRange(new[]{a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1});}
     }}
     Material surface=band==0?shoulder:band==1&&side<0&&Cutting(start+80)>.5f?rock:meadow;
-    MeshObject(band==0?"Leaf litter verge":band==1?"Mountain cutting":"Valley and ridge",root.transform,v,t,uv,surface,true);
+    var terrain=MeshObject(band==0?"Leaf litter verge":band==1?"Mountain cutting":"Valley and ridge",root.transform,v,t,uv,terrainSurface?terrainSurface:surface,true);
+    if(terrainSurface){var colors=new List<Color>(v.Count);for(int j=0;j<=40;j++)for(int k=first;k<=last;k++){double z=start+j*4;float x=side*cross[k];float noise=Mathf.PerlinNoise((float)(z%100000)*.037f+17,x*.059f+91);float macro=Mathf.PerlinNoise((float)(z%100000)*.008f+57,x*.016f+13);float edge=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.7f,7.6f,Mathf.Abs(x)));float slope=Mathf.Abs(TerrainHeight(z,x+.5f)-TerrainHeight(z,x-.5f));float stone=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.9f,slope))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(7,16,Mathf.Abs(x)));float litter=Mathf.Clamp01(edge*.92f+Mathf.SmoothStep(0,.60f,Mathf.InverseLerp(.45f,.8f,noise))+.20f*(1-macro));colors.Add(new Color(litter,stone,0,1));}terrain.GetComponent<MeshFilter>().sharedMesh.SetColors(colors);}
    }
   }
+  if(environment)environment.Queue(root.transform,index);else {
   var rng=new System.Random(unchecked(index*7193+531));
   for(int j=0;j<116;j++){
    double z=start+rng.NextDouble()*ChunkLength;int side=j%2==0?-1:1;float woods=Woodland(z);
@@ -85,6 +97,7 @@ public class GTRoad : MonoBehaviour {
   Scatter(root.transform,index,fernPrefab,200,4.7f,12,.45f,1.3f,912);
   Scatter(root.transform,index,rockPrefab,14,5.4f,34,.12f,.48f,223);
   if(Cutting(start+80)>.5f)Scatter(root.transform,index,rockPrefab,13,8,17,.8f,1.85f,762,-1);
+  }
   for(int j=0;j<4;j++)for(int side=-1;side<=1;side+=2){
    double z=start+j*40;var p=Lane(z,side*3.8f);var q=Quaternion.LookRotation(Tangent(z));
    Prop(root.transform,"Delineator",p+Vector3.up*.48f,new Vector3(.10f,.96f,.10f),postWhite,q);
@@ -98,6 +111,8 @@ public class GTRoad : MonoBehaviour {
    double z=start+j*40;float curve=Vector3.SignedAngle(Tangent(z-15),Tangent(z+15),Vector3.up);
    if(Mathf.Abs(curve)>4.3f)Chevron(root.transform,z,curve>0?-1:1,curve>0);
   }
+  // Keep every box and collider, but submit repeated road furniture in small cells.
+  foreach(var pair in furniture){var mesh=new Mesh{name="RoadGenerated road furniture"};mesh.CombineMeshes(pair.Value.ToArray(),true,true);var go=new GameObject("Road furniture cell "+pair.Key.cell);go.transform.SetParent(root.transform,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=pair.Key.material;}furniture.Clear();
  }
  void Rail(Transform parent,double start,int side){
   var v=new List<Vector3>();var tri=new List<int>();var uv=new List<Vector2>();
@@ -128,7 +143,11 @@ public class GTRoad : MonoBehaviour {
   }
   foreach(var group in groups){var mesh=new Mesh{name="RoadGenerated understory",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};mesh.CombineMeshes(group.Value.ToArray(),true,true);var go=new GameObject("Forest understory");go.transform.SetParent(parent,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=group.Key;}
  }
- static void Prop(Transform parent,string n,Vector3 p,Vector3 scale,Material mat,Quaternion rot){var g=GameObject.CreatePrimitive(PrimitiveType.Cube);g.name=n;g.transform.SetParent(parent);g.transform.SetPositionAndRotation(p,rot);g.transform.localScale=scale;g.GetComponent<Renderer>().sharedMaterial=mat;Destroy(g.GetComponent<Collider>());}
+ void Prop(Transform parent,string n,Vector3 p,Vector3 scale,Material mat,Quaternion rot){
+  if(!furnitureCube){var source=GameObject.CreatePrimitive(PrimitiveType.Cube);furnitureCube=source.GetComponent<MeshFilter>().sharedMesh;source.SetActive(false);Destroy(source);}
+  var g=new GameObject(n);g.transform.SetParent(parent);g.transform.SetPositionAndRotation(p,rot);g.transform.localScale=scale;g.AddComponent<BoxCollider>();
+  var key=(mat,Mathf.FloorToInt(p.z/40));if(!furniture.TryGetValue(key,out var instances)){instances=new List<CombineInstance>();furniture.Add(key,instances);}instances.Add(new CombineInstance{mesh=furnitureCube,transform=parent.worldToLocalMatrix*g.transform.localToWorldMatrix});
+ }
 }
 }
 
