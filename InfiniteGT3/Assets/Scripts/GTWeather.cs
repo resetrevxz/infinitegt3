@@ -28,6 +28,7 @@ public sealed class GTWeather : MonoBehaviour {
  float drySun;Color drySunColor;Material roadMaterial;Material[] ground;Color[] groundColors;
  Material terrainMaterial;readonly Color[] terrainColors=new Color[3];
  float appliedWet=-1,appliedCloud=-1,appliedRain=-1;Vector3 appliedWind=new Vector3(float.NaN,0,0);
+ float environmentCloud=-1,nextEnvironmentUpdate;Color dryHorizon,dryZenith;
  Light lightning;LineRenderer bolt,branch;AudioSource thunderVoice;System.Random random;
  Fog fog;Exposure exposure;PhysicallyBasedSky sky;VolumetricClouds clouds;
  float Range(float a,float b)=>Mathf.Lerp(a,b,(float)random.NextDouble());
@@ -41,6 +42,13 @@ public sealed class GTWeather : MonoBehaviour {
   ground=new Material[groundMaterials.Length];groundColors=new Color[ground.Length];
   for(int i=0;i<ground.Length;i++){ground[i]=new Material(groundMaterials[i]);groundColors[i]=ground[i].GetColor("_BaseColor");}
   var profile=session.atmosphere.profile;profile.TryGet(out fog);profile.TryGet(out exposure);profile.TryGet(out sky);profile.TryGet(out clouds);
+  if(sky){
+   // Aerosol density invalidates HDRP's expensive atmosphere lookup tables.
+   // Keep physical atmosphere constants stable; animate weather with the fog,
+   // clouds and inexpensive sky-art controls instead of rebuilding those tables.
+   sky.aerosolDensity.Override(.045f);dryHorizon=sky.horizonTint.value;dryZenith=sky.zenithTint.value;
+   sky.updateMode.Override(EnvironmentUpdateMode.OnDemand);
+  }
   if(clouds)clouds.cloudPreset=VolumetricClouds.CloudPresets.Custom;
   var go=new GameObject("Storm illumination");go.transform.SetParent(transform);lightning=go.AddComponent<Light>();lightning.type=LightType.Directional;lightning.color=new Color(.72f,.82f,1);lightning.shadows=LightShadows.None;lightning.intensity=0;go.AddComponent<HDAdditionalLightData>();
   bolt=CreateBolt("Lightning channel",.8f);branch=CreateBolt("Lightning branch",.34f);
@@ -78,8 +86,14 @@ public sealed class GTWeather : MonoBehaviour {
   session.sun.intensity=drySun*Mathf.Lerp(1,.19f,CloudCover);session.sun.color=Color.Lerp(drySunColor,new Color(.72f,.82f,1),CloudCover);
   if(exposure)exposure.fixedExposure.Override(Mathf.Lerp(11.55f,10.2f,CloudCover));
   if(fog){fog.meanFreePath.Override(Mathf.Lerp(1350,245,CloudCover));fog.albedo.Override(Color.Lerp(new Color(.82f,.84f,.78f),new Color(.52f,.63f,.71f),CloudCover));fog.baseHeight.Override(-25);fog.maximumHeight.Override(Mathf.Lerp(180,90,CloudCover));}
-  if(sky)sky.aerosolDensity.Override(Mathf.Lerp(.045f,.13f,CloudCover));
+  if(sky){sky.horizonTint.Override(Color.Lerp(dryHorizon,dryHorizon*new Color(.78f,.85f,.94f),CloudCover));sky.zenithTint.Override(Color.Lerp(dryZenith,dryZenith*new Color(.74f,.81f,.90f),CloudCover));}
   if(clouds){clouds.densityMultiplier.Override(Mathf.Lerp(.28f,.72f,CloudCover));clouds.shapeFactor.Override(Mathf.Lerp(.91f,.48f,CloudCover));clouds.erosionFactor.Override(Mathf.Lerp(.82f,.48f,CloudCover));clouds.bottomAltitude.Override(Mathf.Lerp(1700,720,CloudCover));clouds.altitudeRange.Override(Mathf.Lerp(650,1100,CloudCover));}
+  }
+  // Only ambient/reflection cubemaps run on this cadence. Visible clouds, fog,
+  // sunlight, rain and wet materials continue to interpolate every frame.
+  // Always publish the final state even when the transition ends between updates.
+  if(sky&&environmentCloud!=CloudCover&&(Time.unscaledTime>=nextEnvironmentUpdate||CloudCover==0||CloudCover==1)&&RenderPipelineManager.currentPipeline is HDRenderPipeline pipeline){
+   pipeline.RequestSkyEnvironmentUpdate();environmentCloud=CloudCover;nextEnvironmentUpdate=Time.unscaledTime+.5f;
   }
   if(appliedRain!=RainAmount){appliedRain=RainAmount;if(session.rain){var e=session.rain.emission;e.rateOverTime=RainAmount*1500;if(RainAmount>.005f&&!session.rain.isPlaying)session.rain.Play();else if(RainAmount<=.005f&&session.rain.isPlaying)session.rain.Stop();}}
   if(appliedWind!=WindVelocity){appliedWind=WindVelocity;Shader.SetGlobalVector("_GTWind",new Vector4(appliedWind.x,appliedWind.y,appliedWind.z,WindSpeed));if(session.rain){var velocity=session.rain.velocityOverLifetime;velocity.enabled=true;velocity.space=ParticleSystemSimulationSpace.World;velocity.x=appliedWind.x*.55f;velocity.z=appliedWind.z*.55f;}}

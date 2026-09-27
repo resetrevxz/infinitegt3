@@ -38,7 +38,7 @@ public class GTSession : MonoBehaviour {
  Application.Quit();
  #endif
  }
- GUI.Label(new Rect(50,759,440,30),"EUROPEAN FOOTHILLS  /  LATE AFTERNOON",sub);GUI.Label(new Rect(50,795,455,70),"WASD drive   ·   Q / E shift   ·   R reverse\nAutomatic weather   ·   Backspace recover   ·   Esc pause\nController: triggers / left stick / shoulders",sub);
+ GUI.Label(new Rect(50,759,440,30),"EUROPEAN FOOTHILLS  /  LATE AFTERNOON",sub);GUI.Label(new Rect(50,795,455,70),(car.automatic?"W forward   ·   S brake / reverse   ·   Space brake":"WASD drive   ·   Q / E shift   ·   R reverse")+"\nAutomatic weather   ·   Backspace recover   ·   Esc pause\nController: triggers / left stick / shoulders",sub);
  }}
  }
 

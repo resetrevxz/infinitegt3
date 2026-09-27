@@ -1,0 +1,48 @@
+{
+    "scope": "Stationary Editor weather comparison, accelerated 8-second cloud ramps; no screenshots during timing, no traffic. Not a hardware benchmark.",
+    "gpu": "AMD Radeon RX 7800 XT",
+    "quality": "Performant",
+    "width": 2560,
+    "height": 1440,
+    "errors": 0,
+    "activeTraffic": 0,
+    "phases": [
+        {
+            "name": "dry",
+            "frames": 205,
+            "atmosphereCacheChanges": 0,
+            "averageFPS": 51.02531814575195,
+            "medianMs": 19.413299560546875,
+            "p95Ms": 20.822200775146484,
+            "worstMs": 21.634199142456055
+        },
+        {
+            "name": "dry to rain",
+            "frames": 511,
+            "atmosphereCacheChanges": 0,
+            "averageFPS": 51.062835693359375,
+            "medianMs": 19.44060516357422,
+            "p95Ms": 20.679500579833984,
+            "worstMs": 21.60700035095215
+        },
+        {
+            "name": "rain",
+            "frames": 205,
+            "atmosphereCacheChanges": 0,
+            "averageFPS": 51.2276496887207,
+            "medianMs": 19.414201736450195,
+            "p95Ms": 20.666702270507813,
+            "worstMs": 21.6195011138916
+        },
+        {
+            "name": "rain to dry",
+            "frames": 512,
+            "atmosphereCacheChanges": 0,
+            "averageFPS": 51.12135696411133,
+            "medianMs": 19.435495376586914,
+            "p95Ms": 20.646102905273438,
+            "worstMs": 21.760196685791016
+        }
+    ],
+    "completed": true
+}

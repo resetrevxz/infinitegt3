@@ -1,0 +1,23 @@
+{
+    "scope": "Editor virtual keyboard/gamepad and real WheelCollider drive; short steering pulses, not a human handling or endurance certification.",
+    "sReverses": true,
+    "wBrakesReverse": true,
+    "wDrivesForward": true,
+    "sBrakesForward": true,
+    "heldSReversesAfterStop": true,
+    "spaceBrakeOnly": true,
+    "bothPedalsBrake": true,
+    "automaticIgnoresR": true,
+    "manualSBrakes": true,
+    "manualRSelectsReverse": true,
+    "gamepadReverse": true,
+    "gamepadForward": true,
+    "mediumSteering": true,
+    "highSteering": true,
+    "completed": true,
+    "mediumSpeed": 85.28962707519531,
+    "mediumWheelAngle": 4.540909290313721,
+    "highSpeed": 123.33325958251953,
+    "highWheelAngle": 3.8964078426361084,
+    "errors": 0
+}

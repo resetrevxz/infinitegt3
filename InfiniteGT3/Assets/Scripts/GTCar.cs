@@ -23,13 +23,14 @@ public class GTCar : MonoBehaviour {
         if(!externalInput){
             var k=Keyboard.current; var g=Gamepad.current;
             if(driving){
-                throttle=Mathf.Max(k!=null&&(k.wKey.isPressed||k.upArrowKey.isPressed)?1:0,g?.rightTrigger.ReadValue()??0);
-                brake=Mathf.Max(k!=null&&(k.sKey.isPressed||k.downArrowKey.isPressed||k.spaceKey.isPressed)?1:0,g?.leftTrigger.ReadValue()??0);
+                float forward=Mathf.Max(k!=null&&(k.wKey.isPressed||k.upArrowKey.isPressed)?1:0,g?.rightTrigger.ReadValue()??0);
+                float backward=Mathf.Max(k!=null&&(k.sKey.isPressed||k.downArrowKey.isPressed)?1:0,g?.leftTrigger.ReadValue()??0);
+                ApplyPedals(forward,backward,k!=null&&k.spaceKey.isPressed);
                 steer=k!=null?((k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0)):0;
                 float gs=g?.leftStick.x.ReadValue()??0; if(Mathf.Abs(gs)>.08f) steer=Mathf.Sign(gs)*Mathf.Pow(Mathf.InverseLerp(.08f,1,Mathf.Abs(gs)),1.55f);
                 if(k!=null&&k.eKey.wasPressedThisFrame||g!=null&&g.rightShoulder.wasPressedThisFrame)Shift(1);
                 if(k!=null&&k.qKey.wasPressedThisFrame||g!=null&&g.leftShoulder.wasPressedThisFrame)Shift(-1);
-                if(k!=null&&k.rKey.wasPressedThisFrame||g!=null&&g.buttonNorth.wasPressedThisFrame) { if(speed<3){gear=gear==0?1:0;shiftTime=.2f;} }
+                if(!automatic&&(k!=null&&k.rKey.wasPressedThisFrame||g!=null&&g.buttonNorth.wasPressedThisFrame)) { if(speed<3)SelectDirection(gear==0?1:0); }
                 if(k!=null&&k.mKey.wasPressedThisFrame)automatic=!automatic;
                 Vector2 look=g?.rightStick.ReadValue()??Vector2.zero;
                 if(Mouse.current!=null&&Mouse.current.rightButton.isPressed)look+=Mouse.current.delta.ReadValue()*.07f;
@@ -41,25 +42,47 @@ public class GTCar : MonoBehaviour {
         for(int i=0;i<wheels.Length;i++)if(wheelVisuals!=null&&i<wheelVisuals.Length&&wheelVisuals[i]){ wheels[i].GetWorldPose(out var p,out var q);wheelVisuals[i].SetPositionAndRotation(p,q); }
         if(Gamepad.current!=null){float v=driving&&vibration?Mathf.Clamp01(maxSlip*.08f+(absActive?.17f:0)+(shiftTime>0?.12f:0)):0;Gamepad.current.SetMotorSpeeds(v*.65f,v);}
     }
+    // Automatic pedals request a direction. Brake first; never reverse motor torque
+    // while the car is still travelling at speed. Space is always brake-only.
+    public void ApplyPedals(float forward,float backward,bool brakeOnly){
+        forward=Mathf.Clamp01(forward);backward=Mathf.Clamp01(backward);
+        if(!automatic){throttle=brakeOnly?0:forward;brake=brakeOnly?1:backward;return;}
+        throttle=0;brake=0;
+        if(brakeOnly||(forward>.05f&&backward>.05f)){brake=brakeOnly?1:Mathf.Max(forward,backward);return;}
+        float signed=Vector3.Dot(body.linearVelocity,transform.forward),motion=body.linearVelocity.magnitude;
+        if(forward>.05f){
+            if(motion>.55f&&(gear==0||signed<-.35f)){brake=forward;return;}
+            if(gear==0)SelectDirection(1);throttle=forward;
+        }else if(backward>.05f){
+            if(motion>.55f&&(gear>0||signed>.35f)){brake=backward;return;}
+            if(gear>0)SelectDirection(0);throttle=backward;
+        }
+    }
+    void SelectDirection(int next){gear=next;shiftTime=.18f;filteredThrottle=0;}
     public void Shift(int direction){if(shiftTime>0||gear==0)return; int next=Mathf.Clamp(gear+direction,1,7); float predicted=rpm*ratios[next]/ratios[gear];if(next!=gear&&predicted<9200){gear=next;shiftTime=.095f;}}
     public const float MaximumSteeringAngle=32;
-    // Reduce centre sensitivity with speed without removing available steering lock.
+    // Keep small corrections responsive; avoid excessive front-tire slip from
+    // full keyboard lock at motorway speeds. WheelCollider forces still turn the car.
+    public static float SteeringAngleLimit(float kmh)=>Mathf.Max(7,MaximumSteeringAngle/(1+Mathf.Pow(Mathf.Max(0,kmh)/90,2)));
     public static float SteeringResponse(float input,float kmh){
-        float exponent=Mathf.Lerp(1,2.6f,Mathf.Clamp01(kmh/220));
+        float exponent=Mathf.Lerp(1,1.55f,Mathf.Clamp01(kmh/220));
         return Mathf.Sign(input)*Mathf.Pow(Mathf.Clamp01(Mathf.Abs(input)),exponent);
     }
     // Test drivers express a desired wheel angle through the same input contract.
     public static float InputForSteeringAngle(float degrees,float kmh){
-        float exponent=Mathf.Lerp(1,2.6f,Mathf.Clamp01(kmh/220));
-        return Mathf.Sign(degrees)*Mathf.Pow(Mathf.Clamp01(Mathf.Abs(degrees)/MaximumSteeringAngle),1/exponent);
+        float exponent=Mathf.Lerp(1,1.55f,Mathf.Clamp01(kmh/220));
+        return Mathf.Sign(degrees)*Mathf.Pow(Mathf.Min(Mathf.Abs(degrees),SteeringAngleLimit(kmh))/MaximumSteeringAngle,1/exponent);
     }
     void FixedUpdate(){
         float dt=Time.fixedDeltaTime; Vector3 local=transform.InverseTransformDirection(body.linearVelocity); speed=body.linearVelocity.magnitude*3.6f;
         longitudinalAcceleration=(local.z-previousSpeed)/dt; previousSpeed=local.z;
         float steeringTarget=SteeringResponse(Mathf.Clamp(steer*sensitivity,-1,1),speed);
-        filteredSteer=Mathf.MoveTowards(filteredSteer,steeringTarget,dt*2.5f*Mathf.Pow(Mathf.Lerp(1,.22f,Mathf.Clamp01(speed/250)),2));
+        float steeringLimit=SteeringAngleLimit(speed)/MaximumSteeringAngle;steeringTarget=Mathf.Clamp(steeringTarget,-steeringLimit,steeringLimit);
+        float steeringRate=Mathf.Lerp(3.6f,1.1f,Mathf.Clamp01(speed/220));
+        filteredSteer=Mathf.MoveTowards(filteredSteer,steeringTarget,dt*steeringRate);
         wheels[0].steerAngle=filteredSteer*MaximumSteeringAngle;wheels[1].steerAngle=filteredSteer*MaximumSteeringAngle;
         filteredThrottle=Mathf.MoveTowards(filteredThrottle,throttle,dt*5);
+        if(brake>.05f)filteredThrottle=0;
         shiftTime=Mathf.Max(0,shiftTime-dt);
         float wrpm=(Mathf.Abs(wheels[2].rpm)+Mathf.Abs(wheels[3].rpm))*.5f;
         float coupled=wrpm*ratios[gear]*4.27f;
