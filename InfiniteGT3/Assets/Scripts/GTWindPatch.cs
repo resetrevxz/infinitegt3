@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 namespace InfiniteGT {
@@ -10,18 +11,25 @@ public sealed class GTWindPatch : MonoBehaviour {
  Mesh mesh;Renderer surface;Vector3[] rest,deformed;float[] weights;Stem[] stems;Bounds bounds;
  GraphicsBuffer vertices,restBuffer,phaseBuffer;int stride,offset,kernel;bool gpu;
  public bool UsesGPU=>gpu;
- public void Initialize(Mesh m,List<Stem> instances,List<float> influence){
-  mesh=m;surface=GetComponent<Renderer>();rest=mesh.vertices;weights=influence.ToArray();stems=instances.ToArray();bounds=m.bounds;bounds.Expand(3);mesh.bounds=bounds;
+ public void Initialize(Mesh m,List<Stem> instances,List<float> influence,List<Vector3> positions){
+  mesh=m;surface=GetComponent<Renderer>();bounds=m.bounds;bounds.Expand(3);mesh.bounds=bounds;
   gpu=windCompute&&SystemInfo.supportsComputeShaders;
   if(gpu){
    mesh.vertexBufferTarget|=GraphicsBuffer.Target.Raw;int stream=mesh.GetVertexAttributeStream(VertexAttribute.Position);stride=mesh.GetVertexBufferStride(stream);offset=mesh.GetVertexAttributeOffset(VertexAttribute.Position);vertices=mesh.GetVertexBuffer(stream);
-   var data=new Vector4[rest.Length];var phases=new float[rest.Length];foreach(var stem in stems)for(int i=stem.start;i<stem.start+stem.count;i++){data[i]=new Vector4(rest[i].x,rest[i].y,rest[i].z,weights[i]);phases[i]=stem.phase;}
-   restBuffer=new GraphicsBuffer(GraphicsBuffer.Target.Structured,rest.Length,16);phaseBuffer=new GraphicsBuffer(GraphicsBuffer.Target.Structured,rest.Length,4);restBuffer.SetData(data);phaseBuffer.SetData(phases);kernel=windCompute.FindKernel("BendVegetation");
-   rest=null;weights=null;stems=null;
-  }else{mesh.MarkDynamic();deformed=new Vector3[rest.Length];}
+   // Upload from temporary native storage rather than allocating five managed
+   // arrays (including a mesh readback) for every streamed patch.
+   var data=new NativeArray<Vector4>(positions.Count,Allocator.TempJob,NativeArrayOptions.UninitializedMemory);
+   var phases=default(NativeArray<float>);
+   try {
+    phases=new NativeArray<float>(positions.Count,Allocator.TempJob,NativeArrayOptions.UninitializedMemory);
+    foreach(var stem in instances)for(int i=stem.start;i<stem.start+stem.count;i++){var p=positions[i];data[i]=new Vector4(p.x,p.y,p.z,influence[i]);phases[i]=stem.phase;}
+    restBuffer=new GraphicsBuffer(GraphicsBuffer.Target.Structured,positions.Count,16);phaseBuffer=new GraphicsBuffer(GraphicsBuffer.Target.Structured,positions.Count,4);restBuffer.SetData(data);phaseBuffer.SetData(phases);
+   }finally{data.Dispose();if(phases.IsCreated)phases.Dispose();}
+   kernel=windCompute.FindKernel("BendVegetation");
+  }else{rest=positions.ToArray();weights=influence.ToArray();stems=instances.ToArray();mesh.MarkDynamic();deformed=new Vector3[rest.Length];}
  }
  void LateUpdate(){
-  if(!mesh||!car||!weather)return;float distance=Vector3.Distance(transform.TransformPoint(bounds.center),car.transform.position);surface.enabled=distance<drawDistance;if(!surface.enabled||Time.timeScale==0)return;
+  if(!mesh||!car||!weather)return;bool visible=(transform.TransformPoint(bounds.center)-car.transform.position).sqrMagnitude<drawDistance*drawDistance;if(surface.enabled!=visible)surface.enabled=visible;if(!visible||Time.timeScale==0)return;
   var direction=transform.InverseTransformDirection(weather.WindDirection);
   if(gpu){windCompute.SetBuffer(kernel,"_Positions",vertices);windCompute.SetBuffer(kernel,"_Rest",restBuffer);windCompute.SetBuffer(kernel,"_Phase",phaseBuffer);windCompute.SetInt("_Count",mesh.vertexCount);windCompute.SetInt("_Stride",stride);windCompute.SetInt("_PositionOffset",offset);windCompute.SetFloat("_TimeNow",Time.time);windCompute.SetFloat("_Speed",weather.WindSpeed);windCompute.SetFloat("_Flex",flexibility);windCompute.SetVector("_Direction",direction);windCompute.Dispatch(kernel,(mesh.vertexCount+63)/64,1,1);return;}
   float amplitude=flexibility*Mathf.Clamp01(weather.WindSpeed/12);float time=Time.time;foreach(var stem in stems){float wave=(.60f+Mathf.Sin(time*(1.35f+weather.WindSpeed*.045f)+stem.phase)*.27f+Mathf.Sin(time*2.7f+stem.phase*1.7f)*.13f)*amplitude;for(int i=stem.start;i<stem.start+stem.count;i++){float bend=weights[i]*wave;deformed[i]=rest[i]+direction*bend-Vector3.up*(bend*bend*.18f);}}mesh.vertices=deformed;

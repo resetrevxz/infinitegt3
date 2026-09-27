@@ -1,0 +1,15 @@
+{
+    "scope": "Editor geometry parity and surface-query microbenchmark; not an FPS benchmark.",
+    "vertexChecks": 11808,
+    "placementChecks": 14000,
+    "topologyChecks": 8640,
+    "seamChecks": 288,
+    "benchmarkQueries": 20000,
+    "maxPositionError": 0.0,
+    "maxRebasedError": 0.000244140625,
+    "uncachedMilliseconds": 43.5048,
+    "cachedMilliseconds": 2.3648000000000002,
+    "uncachedQueryAllocations": 0,
+    "cachedQueryAllocations": 0,
+    "passed": true
+}

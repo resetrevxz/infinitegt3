@@ -1,0 +1,13 @@
+{
+  "scope": "Paused runtime origin-threshold teleport, subsequent chunk recycling and cached-vs-analytic surface checks; not driven endurance QA.",
+  "origin": 3000,
+  "rebases": 1,
+  "loadedChunks": 15,
+  "cachedChunks": 15,
+  "checks": 1500,
+  "maxPositionError": 0.000305175781,
+  "scratchBatchesCreated": 2,
+  "cacheHits": 186472,
+  "cacheMisses": 1,
+  "passed": true
+}

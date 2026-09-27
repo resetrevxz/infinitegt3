@@ -1,0 +1,14 @@
+{
+  "cachedChunks": 15,
+  "cacheHits": 131419,
+  "cacheMisses": 1,
+  "scratchBatchesCreated": 2,
+  "lodGroups": 3889,
+  "animatedCrossFadeGroups": 0,
+  "meshRenderers": 11861,
+  "propertyBlockRenderers": 0,
+  "windPatches": 240,
+  "gpuWindPatches": 240,
+  "origin": 0,
+  "rebases": 0
+}

@@ -8,6 +8,10 @@ public class GTRoad : MonoBehaviour {
  public Material terrainSurface;
  public const int ChunkLength=160; public const float Width=6.2f;
  readonly Dictionary<int,GameObject> chunks=new Dictionary<int,GameObject>();
+ readonly Dictionary<int,GTChunkSurface> surfaces=new Dictionary<int,GTChunkSurface>();
+ public int CachedSurfaceCount=>surfaces.Count;
+ public long SurfaceCacheHits {get;private set;}
+ public long SurfaceCacheMisses {get;private set;}
  readonly Dictionary<(Material material,int cell),List<CombineInstance>> furniture=new Dictionary<(Material,int),List<CombineInstance>>();Mesh furnitureCube;
  public double RouteDistance=>origin+(car?(car.body?car.body.position.z:car.transform.position.z):0);
  public static float Smooth(float t){return t*t*t*(t*(t*6-15)+10);}
@@ -38,47 +42,56 @@ public class GTRoad : MonoBehaviour {
   var offset=Vector3.Lerp(Right(z)*x,Vector3.right*x,Mathf.SmoothStep(0,1,Mathf.InverseLerp(30,150,Mathf.Abs(x))));
   return Sample(z)+offset+Vector3.up*TerrainHeight(z,x);
  }
- static readonly float[] surfaceCross={3.7f,4.6f,6,8,11,16,23,33,48,70,100,150,220,330,480,700,1000,1400};
+
  public Vector3 SurfacePoint(double z,float x){
   if(Mathf.Abs(x)<3.7f)return Lane(z,x)+Vector3.up*(Mathf.Abs(x)<3.1f?0:-.025f);
-  var cross=surfaceCross;int k=0;float ax=Mathf.Abs(x);while(k<cross.Length-2&&ax>cross[k+1])k++;
-  double z0=Math.Floor(z/4)*4;float u=Mathf.InverseLerp(cross[k],cross[k+1],ax),v=(float)(z-z0)/4;float sign=Mathf.Sign(x);
-  var a=TerrainPoint(z0,sign*cross[k]);var b=TerrainPoint(z0,sign*cross[k+1]);var c=TerrainPoint(z0+4,sign*cross[k]);var d=TerrainPoint(z0+4,sign*cross[k+1]);
+  int index=(int)Math.Floor(z/ChunkLength);
+  if(surfaces.TryGetValue(index,out var surface)&&surface.Calibration==calibration){SurfaceCacheHits++;return surface.SurfacePoint(z,x,origin);}
+  SurfaceCacheMisses++;return SurfacePointUncached(z,x);
+ }
+ // Analytic fallback for positions outside loaded chunks, and a reference for geometry QA.
+ public Vector3 SurfacePointUncached(double z,float x){
+  if(Mathf.Abs(x)<3.7f)return Lane(z,x)+Vector3.up*(Mathf.Abs(x)<3.1f?0:-.025f);
+  float ax=Mathf.Abs(x);int k=GTChunkSurface.Interval(ax);float left=GTChunkSurface.Lateral(k),right=GTChunkSurface.Lateral(k+1);
+  double z0=Math.Floor(z/4)*4;float u=Mathf.InverseLerp(left,right,ax),v=(float)(z-z0)/4;float sign=Mathf.Sign(x);
+  var a=TerrainPoint(z0,sign*left);var b=TerrainPoint(z0,sign*right);var c=TerrainPoint(z0+4,sign*left);var d=TerrainPoint(z0+4,sign*right);
   return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
  }
  void Start(){int c=(int)Math.Floor(RouteDistance/ChunkLength);Create(c);for(int i=c-3;i<=c+10;i++)if(i!=c)Create(i);}
  void Update(){if(!car)return; int current=(int)Math.Floor(RouteDistance/ChunkLength);
    if(endless){for(int i=current-3;i<=current+10;i++){if(!chunks.ContainsKey(i)){Create(i);break;}}
    int remove=int.MinValue;foreach(var c in chunks)if(c.Key<current-4||c.Key>current+12){remove=c.Key;break;}
-   if(remove!=int.MinValue){var g=chunks[remove];foreach(var f in g.GetComponentsInChildren<MeshFilter>())if(f.sharedMesh&&f.sharedMesh.name.StartsWith("RoadGenerated"))Destroy(f.sharedMesh);Destroy(g);chunks.Remove(remove);}}
+   if(remove!=int.MinValue){var g=chunks[remove];foreach(var f in g.GetComponentsInChildren<MeshFilter>())if(f.sharedMesh&&f.sharedMesh.name.StartsWith("RoadGenerated"))Destroy(f.sharedMesh);Destroy(g);chunks.Remove(remove);surfaces.Remove(remove);}}
    if(Mathf.Abs(car.body.position.z)>3000){float shift=Mathf.Floor(car.body.position.z/1000)*1000;origin+=shift;Vector3 delta=new Vector3(0,0,shift);var shifted=car.body.position-delta;car.body.position=shifted;car.transform.position=shifted;foreach(var c in chunks)c.Value.transform.position-=delta;foreach(var traffic in FindObjectsByType<GTTraffic>(FindObjectsSortMode.None))traffic.Rebase(delta);rebaseCount++;Physics.SyncTransforms();}
  }
  public void ResetCar(){double z=RouteDistance;var p=Lane(z,1.55f);car.body.position=p+Vector3.up*.55f;car.body.rotation=Quaternion.LookRotation(Tangent(z));car.body.linearVelocity=Vector3.zero;car.body.angularVelocity=Vector3.zero;car.gear=1;car.rpm=1000;Physics.SyncTransforms();}
- GameObject MeshObject(string name,Transform parent,List<Vector3> v,List<int> tri,List<Vector2> uv,Material mat,bool collider=false){var m=new Mesh{name="RoadGenerated "+name};m.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;m.SetVertices(v);m.SetTriangles(tri,0);m.SetUVs(0,uv);m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();var g=new GameObject(name);g.transform.SetParent(parent,false);g.AddComponent<MeshFilter>().sharedMesh=m;g.AddComponent<MeshRenderer>().sharedMaterial=mat;if(collider)g.AddComponent<MeshCollider>().sharedMesh=m;return g;}
- void Strip(Transform parent,int index,string name,float left,float right,Material material,bool collider,float lift=0){var v=new List<Vector3>();var t=new List<int>();var u=new List<Vector2>();double start=index*ChunkLength;
-  for(int j=0;j<=40;j++){double z=start+j*4;Vector3 c=Sample(z);var r=Right(z);for(int k=0;k<2;k++){float x=k==0?left:right;v.Add(c+r*x+Vector3.up*lift);u.Add(new Vector2(x/3,(float)(z%9600)/3));}if(j<40){int a=j*2;t.AddRange(new[]{a,a+2,a+1,a+1,a+2,a+3});}}
-  MeshObject(name,parent,v,t,u,material,collider);
+ GameObject MeshObject(string name,Transform parent,List<Vector3> v,List<int> tri,List<Vector2> uv,Material mat,bool collider=false){var m=new Mesh{name="RoadGenerated "+name};m.indexFormat=v.Count<=65535?UnityEngine.Rendering.IndexFormat.UInt16:UnityEngine.Rendering.IndexFormat.UInt32;m.SetVertices(v);m.SetTriangles(tri,0);m.SetUVs(0,uv);m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();var g=new GameObject(name);g.transform.SetParent(parent,false);g.AddComponent<MeshFilter>().sharedMesh=m;g.AddComponent<MeshRenderer>().sharedMaterial=mat;if(collider)g.AddComponent<MeshCollider>().sharedMesh=m;return g;}
+ void Strip(Transform parent,int index,string name,float left,float right,Material material,bool collider,float lift=0){
+  var v=new List<Vector3>(82);var t=new List<int>(240);var u=new List<Vector2>(82);double start=(double)index*ChunkLength;var surface=surfaces[index];
+  for(int j=0;j<GTChunkSurface.Rows;j++){double z=start+j*GTChunkSurface.Step;var frame=surface.RowFrame(j);for(int k=0;k<2;k++){float x=k==0?left:right;v.Add(frame.Center+frame.Right*x+Vector3.up*lift);u.Add(new Vector2(x/3,(float)(z%9600)/3));}}
+  GTMeshTopology.AddGrid(t,1,GTChunkSurface.Segments);MeshObject(name,parent,v,t,u,material,collider);
+ }
+ Color GroundBlend(double z,float x){
+  float noise=Mathf.PerlinNoise((float)(z%100000)*.037f+17,x*.059f+91);float macro=Mathf.PerlinNoise((float)(z%100000)*.008f+57,x*.016f+13);float edge=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.7f,7.6f,Mathf.Abs(x)));float slope=Mathf.Abs(TerrainHeight(z,x+.5f)-TerrainHeight(z,x-.5f));float stone=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.9f,slope))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(7,16,Mathf.Abs(x)));float litter=Mathf.Clamp01(edge*.92f+Mathf.SmoothStep(0,.60f,Mathf.InverseLerp(.45f,.8f,noise))+.20f*(1-macro));return new Color(litter,stone,0,1);
  }
  void Create(int index){var root=new GameObject("Route "+index);root.transform.SetParent(transform,false);chunks[index]=root;chunksBuilt++;
+  var surfaceGrid=new GTChunkSurface(this,index,terrainSurface?GroundBlend:(Func<double,float,Color>)null);surfaces.Add(index,surfaceGrid);
   Strip(root.transform,index,"Asphalt",-3.1f,3.1f,asphalt,true);
   Strip(root.transform,index,"Gravel west",-3.7f,-3.1f,shoulder,true,-.025f);Strip(root.transform,index,"Gravel east",3.1f,3.7f,shoulder,true,-.025f);
   Strip(root.transform,index,"Edge west",-2.96f,-2.86f,marking,false,.012f);Strip(root.transform,index,"Edge east",2.86f,2.96f,marking,false,.012f);
-  var v=new List<Vector3>();var t=new List<int>();var uv=new List<Vector2>();double start=index*ChunkLength;
-  for(int j=0;j<20;j++){double z=start+j*8;int a=v.Count;foreach(var p in new[]{new Vector2(-.05f,0),new Vector2(-.05f,3),new Vector2(.05f,0),new Vector2(.05f,3)}){v.Add(Lane(z+p.y,p.x)+Vector3.up*.013f);uv.Add(p);}t.AddRange(new[]{a,a+1,a+2,a+2,a+1,a+3});}
+  var v=new List<Vector3>(80);var t=new List<int>(120);var uv=new List<Vector2>(80);double start=(double)index*ChunkLength;
+  for(int j=0;j<20;j++){double z=start+j*8;int a=v.Count;foreach(var p in new[]{new Vector2(-.05f,0),new Vector2(-.05f,3),new Vector2(.05f,0),new Vector2(.05f,3)}){v.Add(Lane(z+p.y,p.x)+Vector3.up*.013f);uv.Add(p);}GTMeshTopology.AddQuad(t,a,a+1,a+2,a+3);}
   MeshObject("Centre dashes",root.transform,v,t,uv,marking);
-  float[] cross={3.7f,4.6f,6,8,11,16,23,33,48,70,100,150,220,330,480,700,1000,1400};
   for(int side=-1;side<=1;side+=2){
-   // Split the near verge, exposed cutting and distant slope so materials follow landform.
+   // Topology, sampled positions and material/biome selection are independent.
    for(int band=0;band<3;band++){
-    int first=band==0?0:band==1?3:8,last=band==0?3:band==1?8:cross.Length-1;
-    int nx=last-first;v=new List<Vector3>();t=new List<int>();uv=new List<Vector2>();
-    for(int j=0;j<=40;j++){double z=start+j*4;for(int k=first;k<=last;k++){
-     float x=side*cross[k];v.Add(TerrainPoint(z,x));uv.Add(new Vector2((x+Mathf.Sign(x)*TerrainHeight(z,x)*.7f)/4,(float)(z%18000)/4));
-     if(j<40&&k<last){int a=j*(nx+1)+k-first;if(side>0)t.AddRange(new[]{a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2});else t.AddRange(new[]{a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1});}
-    }}
+    int first=band==0?0:band==1?3:8,last=band==0?3:band==1?8:GTChunkSurface.Columns-1;
+    int nx=last-first,vertexCount=GTChunkSurface.Rows*(nx+1);v=new List<Vector3>(vertexCount);t=new List<int>(nx*GTChunkSurface.Segments*6);uv=new List<Vector2>(vertexCount);var colors=terrainSurface?new List<Color>(vertexCount):null;
+    for(int j=0;j<GTChunkSurface.Rows;j++)for(int k=first;k<=last;k++){v.Add(surfaceGrid.Point(j,side,k));uv.Add(surfaceGrid.UV(j,side,k));if(colors!=null)colors.Add(surfaceGrid.Blend(j,side,k));}
+    GTMeshTopology.AddGrid(t,nx,GTChunkSurface.Segments,side<0);
     Material surface=band==0?shoulder:band==1&&side<0&&Cutting(start+80)>.5f?rock:meadow;
     var terrain=MeshObject(band==0?"Leaf litter verge":band==1?"Mountain cutting":"Valley and ridge",root.transform,v,t,uv,terrainSurface?terrainSurface:surface,true);
-    if(terrainSurface){var colors=new List<Color>(v.Count);for(int j=0;j<=40;j++)for(int k=first;k<=last;k++){double z=start+j*4;float x=side*cross[k];float noise=Mathf.PerlinNoise((float)(z%100000)*.037f+17,x*.059f+91);float macro=Mathf.PerlinNoise((float)(z%100000)*.008f+57,x*.016f+13);float edge=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.7f,7.6f,Mathf.Abs(x)));float slope=Mathf.Abs(TerrainHeight(z,x+.5f)-TerrainHeight(z,x-.5f));float stone=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.9f,slope))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(7,16,Mathf.Abs(x)));float litter=Mathf.Clamp01(edge*.92f+Mathf.SmoothStep(0,.60f,Mathf.InverseLerp(.45f,.8f,noise))+.20f*(1-macro));colors.Add(new Color(litter,stone,0,1));}terrain.GetComponent<MeshFilter>().sharedMesh.SetColors(colors);}
+    if(colors!=null)terrain.GetComponent<MeshFilter>().sharedMesh.SetColors(colors);
    }
   }
   if(environment)environment.Queue(root.transform,index);else {
@@ -121,7 +134,7 @@ public class GTRoad : MonoBehaviour {
   for(int i=0;i<=40;i++){
    double z=start+i*4;var p=Lane(z,side*3.95f);
    for(int k=0;k<5;k++){v.Add(p+Vector3.up*y[k]+Right(z)*(side*depth[k]));uv.Add(new Vector2((float)(z%1600),k*.1f));
-    if(i<40&&k<4){int a=i*5+k;if(side>0)tri.AddRange(new[]{a,a+5,a+1,a+1,a+5,a+6});else tri.AddRange(new[]{a+1,a+5,a,a+6,a+5,a+1});}}
+    if(i<40&&k<4){int a=i*5+k;if(side>0)GTMeshTopology.AddQuad(tri,a,a+5,a+1,a+6);else {GTMeshTopology.AddTriangle(tri,a+1,a+5,a);GTMeshTopology.AddTriangle(tri,a+6,a+5,a+1);}}}
    if(i%2==0)Prop(parent,"Galvanized rail post",p+Vector3.up*.37f,new Vector3(.07f,.8f,.09f),guardrail,Quaternion.LookRotation(Tangent(z)));
   }
   MeshObject("W beam crash barrier",parent,v,tri,uv,guardrail,true);
