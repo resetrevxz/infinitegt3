@@ -2,11 +2,12 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace InfiniteGT {
 public class GTDashboard:MonoBehaviour {
- public GTCar car;RectTransform needle;Text speedText,gearText,modeText,screenText;RectTransform rpmBar;Font font;
+ public GTCar car;RectTransform needle;Text speedText,gearText,modeText,screenText,signalText,assistText;RectTransform rpmBar;Font font;GTCockpitControls controls;
  void Start(){font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
- var main=Dial(new Vector3(-.36f,.80f,.174f),.193f,"RPM × 1000",true);gearText=Label(main,"1",new Vector2(0,-30),62,new Color(.87f,.89f,.79f));modeText=Label(main,"PDK",new Vector2(0,-95),25,new Color(.5f,.6f,.62f));
+ controls=car.GetComponent<GTCockpitControls>();
+ var main=Dial(new Vector3(-.36f,.80f,.174f),.193f,"RPM × 1000",true);gearText=Label(main,"1",new Vector2(0,-30),62,new Color(.87f,.89f,.79f));modeText=Label(main,"SPORT / PDK",new Vector2(0,-95),22,new Color(.5f,.6f,.62f));signalText=Label(main,"",new Vector2(0,155),28,new Color(1,.56f,.08f));
  var speed=Dial(new Vector3(-.59f,.80f,.174f),.128f,"KM/H",false);speedText=Label(speed,"000",new Vector2(0,0),104,new Color(.85f,.9f,.88f));
- var aux=Dial(new Vector3(-.13f,.80f,.174f),.128f,"SPORT",false);Label(aux,"90°",new Vector2(0,4),82,new Color(.83f,.87f,.85f));Label(aux,"OIL   /   WATER",new Vector2(0,-89),25,new Color(.45f,.56f,.58f));
+ var aux=Dial(new Vector3(-.13f,.80f,.174f),.128f,"ASSISTS",false);assistText=Label(aux,"TC  ESC  ABS",new Vector2(0,4),34,new Color(.83f,.87f,.85f));Label(aux,"OIL   /   WATER",new Vector2(0,-89),25,new Color(.45f,.56f,.58f));
  var display=new GameObject("Centre driving display",typeof(RectTransform),typeof(Canvas));display.transform.SetParent(transform,false);display.transform.localPosition=new Vector3(.38f,.735f,.110f);display.transform.localScale=Vector3.one*(.435f/512);display.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;var dr=display.GetComponent<RectTransform>();dr.sizeDelta=new Vector2(512,132);
  Label(dr,"I N F I N I T E   G T",new Vector2(0,43),17,new Color(.65f,.72f,.73f));
  screenText=Label(dr,"DRIVE",new Vector2(0,3),26,new Color(.88f,.91f,.87f));
@@ -21,6 +22,6 @@ public class GTDashboard:MonoBehaviour {
  var pointer=new GameObject("Tachometer needle",typeof(RectTransform),typeof(Image));pointer.transform.SetParent(rect,false);needle=pointer.GetComponent<RectTransform>();needle.sizeDelta=new Vector2(5,185);needle.pivot=new Vector2(.5f,.08f);pointer.GetComponent<Image>().color=new Color(.9f,.09f,.035f);
  }return rect;}
  Text Label(RectTransform parent,string value,Vector2 pos,int size,Color color){var go=new GameObject(value,typeof(RectTransform),typeof(Text));go.transform.SetParent(parent,false);var r=go.GetComponent<RectTransform>();r.sizeDelta=new Vector2(400,100);r.anchoredPosition=pos;var t=go.GetComponent<Text>();t.font=font;t.verticalOverflow=VerticalWrapMode.Overflow;t.horizontalOverflow=HorizontalWrapMode.Overflow;t.text=value;t.fontSize=size;t.alignment=TextAnchor.MiddleCenter;t.color=color;return t;}
- void Update(){if(!needle)return;needle.localRotation=Quaternion.Euler(0,0,130-car.rpm/9000*260);gearText.text=car.gear==0?"R":car.gear.ToString();speedText.text=Mathf.RoundToInt(car.speed).ToString("000");modeText.text=car.automatic?"PDK":"MANUAL";if(screenText)screenText.text=(car.wet?"WET ROAD":"DRY ROAD")+"    /    "+(car.automatic?"AUTOMATIC":"MANUAL");if(rpmBar)rpmBar.sizeDelta=new Vector2(Mathf.Clamp01(car.rpm/9000)*410,3);}
+ void Update(){if(!needle)return;needle.localRotation=Quaternion.Euler(0,0,130-car.rpm/9000*260);gearText.text=car.gear==0?"R":car.gear.ToString();speedText.text=Mathf.RoundToInt(car.speed).ToString("000");modeText.text=car.driveMode.ToString().ToUpperInvariant()+" / "+(car.automatic?"PDK":"MANUAL");if(screenText)screenText.text=(car.wet?"WET":"DRY")+" / "+car.driveMode.ToString().ToUpperInvariant()+" / TC "+car.tractionControl.ToString().ToUpperInvariant()+" ESC "+car.stabilityControl.ToString().ToUpperInvariant()+(controls&&controls.laneGuidance?" GUIDE":"");if(signalText&&controls)signalText.text=controls.BlinkOn?(controls.hazards?"<          >":controls.leftSignal?"<":controls.rightSignal?">":""):"";if(assistText){assistText.text=(car.tcActive?"TC! ":car.tractionControl==GTCar.AssistLevel.Off?"TC OFF ":"TC ")+(car.escActive?"ESC! ":car.stabilityControl==GTCar.AssistLevel.Off?"ESC OFF ":"ESC ")+(car.absActive?"ABS!":car.antiLockBrakes?"ABS":"ABS OFF");assistText.color=car.tcActive||car.escActive||car.absActive?new Color(1,.55f,.15f):new Color(.83f,.87f,.85f);}if(rpmBar)rpmBar.sizeDelta=new Vector2(Mathf.Clamp01(car.rpm/9000)*410,3);}
 }
 }

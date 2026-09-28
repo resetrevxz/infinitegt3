@@ -1,0 +1,9 @@
+{
+  "interiorPartsBeforeBatch": 508,
+  "steeringPartsBeforeBatch": 34,
+  "interiorTriangles": 35072,
+  "steeringTriangles": 10596,
+  "blender": "5.2.1 LTS",
+  "source": "Original procedural geometry",
+  "references": "Porsche Newsroom 992 GT3 RS press material (visual reference only)"
+}

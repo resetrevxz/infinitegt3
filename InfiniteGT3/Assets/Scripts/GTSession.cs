@@ -6,11 +6,11 @@ namespace InfiniteGT {
 public class GTSession : MonoBehaviour {
  public GTWeather weather; public GTCar car; public GTRoad road;public Light sun;public Volume atmosphere;public ParticleSystem rain;
  public bool menu=true,paused,settings;public float masterVolume=.7f,engineVolume=.8f,environmentVolume=.6f,fov=62;
- public int antialiasing=2;public bool vsync,motionBlur;public int graphics=1;public bool fullscreen=true;GUIStyle title,sub,button,label,value;Texture2D panel;string previousPage;Material runtimeAsphalt;
- void Awake(){runtimeAsphalt=new Material(road.asphalt);road.asphalt=runtimeAsphalt;fov=PlayerPrefs.GetFloat("fov",60);masterVolume=PlayerPrefs.GetFloat("master",.7f);engineVolume=PlayerPrefs.GetFloat("engine",.8f);environmentVolume=PlayerPrefs.GetFloat("environment",.6f);car.sensitivity=PlayerPrefs.GetFloat("sensitivity",1);car.automatic=PlayerPrefs.GetInt("automatic",1)==1;car.vibration=PlayerPrefs.GetInt("vibration",1)==1;graphics=PlayerPrefs.GetInt("graphics",1);antialiasing=PlayerPrefs.GetInt("antialiasing",2);vsync=PlayerPrefs.GetInt("vsync",0)==1;motionBlur=PlayerPrefs.GetInt("motionBlur",0)==1;Apply();}
+ public int antialiasing=2;public bool vsync,motionBlur;public int graphics=1;public bool fullscreen=true;GUIStyle title,sub,button,label,value;Texture2D panel;string previousPage;Material runtimeAsphalt;GTCockpitControls cockpit;
+ void Awake(){cockpit=car.GetComponent<GTCockpitControls>();runtimeAsphalt=new Material(road.asphalt);road.asphalt=runtimeAsphalt;fov=PlayerPrefs.GetFloat("fov",60);masterVolume=PlayerPrefs.GetFloat("master",.7f);engineVolume=PlayerPrefs.GetFloat("engine",.8f);environmentVolume=PlayerPrefs.GetFloat("environment",.6f);car.sensitivity=PlayerPrefs.GetFloat("sensitivity",1);car.automatic=PlayerPrefs.GetInt("automatic",1)==1;car.vibration=PlayerPrefs.GetInt("vibration",1)==1;graphics=PlayerPrefs.GetInt("graphics",1);antialiasing=PlayerPrefs.GetInt("antialiasing",2);vsync=PlayerPrefs.GetInt("vsync",0)==1;motionBlur=PlayerPrefs.GetInt("motionBlur",0)==1;Apply();}
  void Update(){var k=Keyboard.current;var g=Gamepad.current;if(k!=null&&k.escapeKey.wasPressedThisFrame||g!=null&&g.startButton.wasPressedThisFrame){if(settings)settings=false;else if(!menu)Pause(!paused);}if(menu&&!settings&&(k!=null&&k.enterKey.wasPressedThisFrame||g!=null&&g.buttonSouth.wasPressedThisFrame))Drive();
  if(!menu&&!paused){if(k!=null&&k.backspaceKey.wasPressedThisFrame||g!=null&&g.selectButton.wasPressedThisFrame)road.ResetCar();}
- car.driving=!menu&&!paused;Cursor.visible=menu||paused||settings;Cursor.lockState=CursorLockMode.None;AudioListener.volume=masterVolume*(paused?.35f:1);}
+ car.driving=!menu&&!paused;Cursor.visible=menu||paused||settings||(cockpit&&cockpit.interactionMode);Cursor.lockState=CursorLockMode.None;AudioListener.volume=masterVolume*(paused?.35f:1);}
  public void Drive(){menu=false;settings=false;Pause(false);car.driving=true;}
  public void Pause(bool p){paused=p;Time.timeScale=p?0:1;car.driving=!menu&&!paused;if(p)Gamepad.current?.SetMotorSpeeds(0,0);}
  // Retained for existing automated vehicle calibration only. No input or menu calls it.
@@ -38,7 +38,7 @@ public class GTSession : MonoBehaviour {
  Application.Quit();
  #endif
  }
- GUI.Label(new Rect(50,759,440,30),"EUROPEAN FOOTHILLS  /  LATE AFTERNOON",sub);GUI.Label(new Rect(50,795,455,70),(car.automatic?"W forward   ·   S brake / reverse   ·   Space brake":"WASD drive   ·   Q / E shift   ·   R reverse")+"\nAutomatic weather   ·   Backspace recover   ·   Esc pause\nController: triggers / left stick / shoulders",sub);
+ GUI.Label(new Rect(50,759,440,30),"EUROPEAN FOOTHILLS  /  LATE AFTERNOON",sub);GUI.Label(new Rect(50,787,475,95),(car.automatic?"W drive   ·   S brake/reverse":"WASD drive   ·   Q/E shift   ·   R reverse")+"   ·   1/2/3 modes\nZ/X indicators   ·   C hazards   ·   L lamps   ·   F aero   ·   B ABS\nT/Y TC/ESC   ·   P suspension   ·   O differential   ·   K lane guide\nTab show cursor   ·   Click cabin switches   ·   Backspace recover   ·   Esc pause",sub);
  }}
  }
 
