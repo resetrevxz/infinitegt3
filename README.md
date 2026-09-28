@@ -6,7 +6,7 @@ Open `InfiniteGT3/` in Unity 6000.6.0f1. Open `Assets/Scenes/Drive.unity` and pr
 
 
 
-Run `Builds/Windows/InfiniteGT.exe` for the standalone game. Select **Drive** or press Enter / the controller south face button. The game runs offline.
+Run `Builds/Windows/InfiniteGT.exe` for the standalone game, or download and extract the Windows package from the `1.0: Release` GitHub release. Keep `InfiniteGT.exe` beside `InfiniteGT_Data/` and the included runtime folders. Select **Drive** or press Enter / the controller south face button. The game runs offline.
 
 
 
@@ -14,13 +14,13 @@ Run `Builds/Windows/InfiniteGT.exe` for the standalone game. Select **Drive** or
 
 |---|---|---|
 
-| Accelerate / brake | W / S or arrow keys; Space brakes | RT / LT |
+| Automatic: forward / brake into reverse | W / S or up / down arrows; Space only brakes | RT / LT |
 
 | Steering | A / D or left / right arrows | Left stick |
 
 | Shift down / up | Q / E | Left / right shoulder |
 
-| Select reverse / forward, below 3 km/h | R | North face button |
+| Manual: select reverse / forward, below 3 km/h | R | North face button |
 
 | Automatic / manual | M; Settings | Settings |
 
@@ -48,7 +48,9 @@ Blender files: `ArtSource/GT3RS.blend` contains individually named exterior part
 
 
 
-Important limitations: this is a stylized, hand-authored approximation, not factory CAD, a licensed replica or a claim of exact Porsche proportions. The original cockpit layout is retained, doors do not open, and front/side glazing is omitted to preserve the existing clear first-person view. Engine sound blends licensed recordings with original synthesis; it is not an authentic GT3 RS recording. Traffic is deliberately basic. Physical controller hardware and haptic feel still need a hands-on pass; virtual-device verification is separate. This is a playable development slice, not a completed photorealistic commercial game.
+Important limitations: this is a stylized, hand-authored approximation, not factory CAD, a licensed replica or a claim of exact Porsche proportions. The original cockpit layout is retained, doors do not open, and front/side glazing is omitted to preserve the existing clear first-person view. Engine sound blends licensed recordings with original synthesis; it is not an authentic GT3 RS recording. Traffic cars are temporarily disabled. Physical controller hardware and haptic feel still need a hands-on pass; virtual-device verification is separate. This is a playable development slice, not a completed photorealistic commercial game.
+
+The 1.0 release includes an automatic weather transition fix and more responsive steering at medium and high speed. Holding S while driving forward brakes to a near stop, then selects reverse; holding W while reversing brakes into forward drive. Space remains brake-only. The release source version is `1.0.0`; see [CHANGELOG.md](CHANGELOG.md) for the shipped changes and measured QA limits.
 
 
 

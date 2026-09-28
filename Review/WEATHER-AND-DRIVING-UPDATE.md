@@ -12,9 +12,9 @@ September 28, 2026. Unity 6000.6.0f1 / HDRP 17.7.
 
 The old weather loop changed `PhysicallyBasedSky.aerosolDensity` every frame as clouds rolled in or cleared. The installed HDRP 17.7 source includes this property in `GetPrecomputationHashCode`; `PhysicallyBasedSkyRenderer.Update` releases/recreates its cached scattering data when that hash changes. The old `OnChanged` environment mode could also refresh sky lighting cubemaps throughout the transition.
 
-The update keeps aerosol density at the existing dry value. Storm haze and color use the existing dense rain fog, volumetric clouds and per-frame horizon/zenith tint, which are excluded from atmosphere precomputation. Direct sunlight, exposure, wet-road/ground appearance, rain and wind remain smooth per-frame transitions. Ambient/reflection sky cubemaps update on demand every 0.5 seconds while cloud cover changes, with an immediate final-state update. This changes how the storm is authored; it does not lower texture dimensions, rendering resolution, model density, cloud sample settings or mirror update rate.
+The update keeps aerosol density at the existing dry value. Storm haze and color use the existing dense rain fog and volumetric clouds. Direct sunlight, exposure, wet-road/ground appearance, rain and wind remain smooth per-frame transitions. A release visual check caught that `OnDemand` sky updates froze the visible sky in a bright clear-weather state. The release uses `OnChanged` again while keeping the physical aerosol constant; this restores the blue storm sky without repeatedly invalidating the atmosphere lookup data. This does not lower texture dimensions, rendering resolution, model density, cloud sample settings or mirror update rate.
 
-Source verification: installed package `com.unity.render-pipelines.high-definition@03bdf33c5697`, `Runtime/Sky/PhysicallyBasedSky/PhysicallyBasedSky.cs` and `PhysicallyBasedSkyRenderer.cs`, plus `SkyManager.UpdateEnvironment`. Unity also documents horizon/zenith tint as controls that do not affect precomputation and exposes separate environment update modes. [PhysicallyBasedSky API](https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.0/api/UnityEngine.Rendering.HighDefinition.PhysicallyBasedSky.html).
+Source verification: installed package `com.unity.render-pipelines.high-definition@03bdf33c5697`, `Runtime/Sky/PhysicallyBasedSky/PhysicallyBasedSky.cs` and `PhysicallyBasedSkyRenderer.cs`, plus `SkyManager.UpdateEnvironment`. Unity exposes separate environment update modes. [PhysicallyBasedSky API](https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.0/api/UnityEngine.Rendering.HighDefinition.PhysicallyBasedSky.html).
 
 ## Focused verification scope
 
@@ -24,7 +24,7 @@ Source verification: installed package `com.unity.render-pipelines.high-definiti
 
 ## Measured weather result
 
-Both comparisons completed with zero runtime errors and zero active traffic objects. Dry/rain steady phases stayed around 49-51 FPS; the transition-specific collapse disappeared in this check.
+The initial post-fix comparison completed with zero runtime errors and zero active traffic objects. Dry/rain steady phases stayed around 49-51 FPS; the transition-specific collapse disappeared in this check. Those "after" numbers were measured with the earlier `OnDemand` sky mode. The final `OnChanged` release pass is recorded separately below.
 
 | Phase | Before average FPS | After average FPS | Before p95 frame | After p95 frame | Atmosphere cache-key changes before / after |
 |---|---:|---:|---:|---:|---:|
@@ -34,6 +34,8 @@ Both comparisons completed with zero runtime errors and zero active traffic obje
 | Rain to dry | 23.77 | 51.12 | 68.79 ms | 20.65 ms | 143 / 0 |
 
 The dry-to-rain worst frame fell from 86.90 ms to 21.61 ms in these short runs. This supports the specific transition fix; it does not establish stable 60 FPS during a long streamed drive. Raw data: `weather-transition-before.json` and `weather-transition-after.json`.
+
+The final release pass restored `OnChanged` sky updates after the bright-sky regression was visible in the earlier capture. With the storm sky rendered again, the same stationary Editor check measured 49.54 FPS (21.01 ms p95) for dry-to-rain and 49.46 FPS (20.81 ms p95) for rain-to-dry, both with zero atmosphere cache-key changes and zero runtime errors. One rain-to-dry frame took 64.41 ms. Dry and rain plateaus measured 52.03 and 52.08 FPS. Raw data: `weather-transition-release.json`; the final storm image is `release-rain-final.png`. This remains a short offscreen QA run, not a long-drive performance guarantee.
 
 ## Input and steering result
 
