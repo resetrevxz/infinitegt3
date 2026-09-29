@@ -11,6 +11,22 @@ public static class RSCockpitAuthoring {
     const string Art="Assets/Art/Models/";
     const string Data="Assets/GameData/RSInterior/";
 
+    [MenuItem("Infinite GT/Polish RS cockpit lighting")]
+    public static void PolishLighting(){
+        if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play mode first.");
+        var car=UnityEngine.Object.FindAnyObjectByType<GTCar>();
+        if(!car)throw new InvalidOperationException("GT vehicle missing.");
+        var fill=car.transform.Find("Cabin reflected light");
+        if(!fill||!fill.GetComponent<Light>())throw new InvalidOperationException("Cabin fill light missing.");
+        fill.localPosition=new Vector3(0,.91f,-.18f);
+        var light=fill.GetComponent<Light>();light.intensity=4200;light.range=3.6f;
+        light.color=new Color(.9f,.93f,1);
+        EditorUtility.SetDirty(light);
+        EditorSceneManager.MarkSceneDirty(car.gameObject.scene);
+        PrefabUtility.SaveAsPrefabAsset(car.gameObject,"Assets/GameData/GT3RS/GT3RS Vehicle.prefab");
+        EditorSceneManager.SaveScene(car.gameObject.scene);
+    }
+
     [MenuItem("Infinite GT/Repair RS cabin switch hitboxes")]
     public static void RepairSwitchColliders(){
         if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play mode first.");

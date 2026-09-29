@@ -1,7 +1,7 @@
 {
-  "interiorPartsBeforeBatch": 508,
+  "interiorPartsBeforeBatch": 536,
   "steeringPartsBeforeBatch": 34,
-  "interiorTriangles": 35072,
+  "interiorTriangles": 38096,
   "steeringTriangles": 10596,
   "blender": "5.2.1 LTS",
   "source": "Original procedural geometry",

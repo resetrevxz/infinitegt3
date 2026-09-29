@@ -9,6 +9,19 @@ using UnityEngine.Rendering.HighDefinition;
 namespace InfiniteGT {
 public static class GTPOIAuthoring {
     const string Data="Assets/GameData/POI/";
+    [MenuItem("Infinite GT/Repair POI placeholder prefab")]
+    public static void RepairPlaceholderPrefab(){
+        if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play mode first.");
+        var placeholder=PlaceholderPrefab();
+        foreach(var guid in AssetDatabase.FindAssets("t:GTPOIDefinition",new[]{Data})){
+            var path=AssetDatabase.GUIDToAssetPath(guid);
+            var definition=AssetDatabase.LoadAssetAtPath<GTPOIDefinition>(path);
+            if(!definition||definition.id=="mountain_tunnel")continue;
+            definition.kitPrefab=placeholder;EditorUtility.SetDirty(definition);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("POI_PLACEHOLDER_PREFAB_REPAIRED");
+    }
     [MenuItem("Infinite GT/Install POI director and mountain tunnel")]
     public static void Apply(){
         if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play mode before installing POIs.");

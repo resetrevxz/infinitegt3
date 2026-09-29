@@ -19,8 +19,4 @@ public abstract class GTPOIKit : MonoBehaviour {
     public virtual void Release(){if(localVolume)localVolume.weight=0;gameObject.SetActive(false);Span=null;}
 }
 
-// Inspector-editable definitions can be force-previewed before their final kit exists.
-public sealed class GTPOIPlaceholderKit : GTPOIKit {
-    protected override void Build(GTRoad road,GTPOISpan span,int chunkIndex){}
-}
 }

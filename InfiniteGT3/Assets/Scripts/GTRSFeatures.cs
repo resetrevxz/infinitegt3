@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace InfiniteGT {
-// Presentation-only controls: all propulsion, steering, braking and aero forces
-// remain owned by GTCar. This is not a real-Porsche DRS simulation.
+// Flap presentation follows brake/DRS input. GTCar owns the simplified
+// corresponding aero forces; this is not a manufacturer-calibrated DRS model.
 public sealed class GTRSFeatures : MonoBehaviour {
     public GTCar car;
     public Transform wingFlap;

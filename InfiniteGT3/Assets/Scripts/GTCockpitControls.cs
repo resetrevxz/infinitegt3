@@ -2,11 +2,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace InfiniteGT {
-public sealed class GTCockpitSwitch : MonoBehaviour {
-    public enum Action { DriveMode, Suspension, Differential, Assists, Traction, Stability, ABS, LaneGuide, LeftSignal, RightSignal, Hazard, Headlights, Aero }
-    public Action action;
-}
-
 // Dashboard/steering controls share one input path with the clickable cabin switches.
 public sealed class GTCockpitControls : MonoBehaviour {
     public GTCar car;
@@ -24,6 +19,8 @@ public sealed class GTCockpitControls : MonoBehaviour {
     MaterialPropertyBlock block;
     float blinkClock;
     bool priorBlink;
+    float nextAssistCue;
+    readonly RaycastHit[] switchHits=new RaycastHit[16];
     static readonly int Emission=Shader.PropertyToID("_EmissiveColor");
     static readonly int BaseColor=Shader.PropertyToID("_BaseColor");
 
@@ -53,10 +50,13 @@ public sealed class GTCockpitControls : MonoBehaviour {
             }
             if(Mouse.current!=null&&Mouse.current.leftButton.wasPressedThisFrame&&car.driverCamera){
                 var ray=interactionMode?car.driverCamera.ScreenPointToRay(Mouse.current.position.ReadValue()):new Ray(car.driverCamera.transform.position,car.driverCamera.transform.forward);
-                foreach(var hit in Physics.RaycastAll(ray,2.5f)){
-                    var control=hit.collider.GetComponent<GTCockpitSwitch>();
-                    if(control){Activate(control.action);break;}
+                int count=Physics.RaycastNonAlloc(ray,switchHits,2.5f);
+                GTCockpitSwitch nearest=null;float distance=float.MaxValue;
+                for(int i=0;i<count;i++){
+                    var control=switchHits[i].collider.GetComponent<GTCockpitSwitch>();
+                    if(control&&switchHits[i].distance<distance){nearest=control;distance=switchHits[i].distance;}
                 }
+                if(nearest)Activate(nearest.action);
             }
         }
         bool requested=hazards||leftSignal||rightSignal;
@@ -67,7 +67,9 @@ public sealed class GTCockpitControls : MonoBehaviour {
         priorBlink=BlinkOn;
         SetLamp(leftLamps,BlinkOn&&(leftSignal||hazards));
         SetLamp(rightLamps,BlinkOn&&(rightSignal||hazards));
-        if((car.tcActive||car.escActive||car.absActive)&&Time.frameCount%24==0)Sound(assistChirp,.12f);
+        if((car.tcActive||car.escActive||car.absActive)&&Time.time>=nextAssistCue){
+            Sound(assistChirp,.12f);nextAssistCue=Time.time+.42f;
+        }
     }
     void FixedUpdate(){
         if(!laneGuidance||!car.driving||!road||car.speed<25){car.steerAssist=0;return;}

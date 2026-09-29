@@ -24,6 +24,7 @@ public class GTCar : MonoBehaviour {
     public AnimationCurve torque=new AnimationCurve(new Keyframe(1000,235),new Keyframe(3000,340),new Keyframe(5000,435),new Keyframe(6300,465),new Keyframe(7500,455),new Keyframe(8500,434),new Keyframe(9000,390));
     float filteredSteer, filteredThrottle, shiftTime, previousSpeed, lookYaw, lookPitch;
     JointSpring[] baseSprings;
+    GTRSFeatures aero;
     public void CycleDriveMode(){driveMode=(DriveMode)(((int)driveMode+1)%3);SetChassis((int)driveMode);}
     public void CycleTraction(){tractionControl=(AssistLevel)(((int)tractionControl+2)%3);}
     public void CycleStability(){stabilityControl=(AssistLevel)(((int)stabilityControl+2)%3);}
@@ -39,7 +40,7 @@ public class GTCar : MonoBehaviour {
         }
     }
     Vector3 headOffset; Quaternion wheelBase;
-    void Awake(){body=GetComponent<Rigidbody>();body.maxAngularVelocity=5;wheelBase=steeringWheel?steeringWheel.localRotation:Quaternion.identity;
+    void Awake(){body=GetComponent<Rigidbody>();aero=GetComponent<GTRSFeatures>();body.maxAngularVelocity=5;wheelBase=steeringWheel?steeringWheel.localRotation:Quaternion.identity;
         if(wheels!=null){baseSprings=new JointSpring[wheels.Length];for(int i=0;i<wheels.Length;i++)if(wheels[i])baseSprings[i]=wheels[i].suspensionSpring;SetChassis(chassisSetting);}
     }
     void Update(){
@@ -100,10 +101,10 @@ public class GTCar : MonoBehaviour {
         float dt=Time.fixedDeltaTime; Vector3 local=transform.InverseTransformDirection(body.linearVelocity); speed=body.linearVelocity.magnitude*3.6f;
         longitudinalAcceleration=(local.z-previousSpeed)/dt; previousSpeed=local.z;
         float steeringTarget=SteeringResponse(Mathf.Clamp(steer*sensitivity+steerAssist,-1,1),speed);
-        float modeSteering=driveMode==DriveMode.Normal?1.34f:driveMode==DriveMode.Sport?1.24f:1.05f;
+        float modeSteering=driveMode==DriveMode.Normal?1.38f:driveMode==DriveMode.Sport?1.34f:1.16f;
         float steeringLimit=Mathf.Min(MaximumSteeringAngle,SteeringAngleLimit(speed)*modeSteering)/MaximumSteeringAngle;
         steeringTarget=Mathf.Clamp(steeringTarget,-steeringLimit,steeringLimit);
-        float steeringRate=Mathf.Lerp(4.2f,1.8f,Mathf.Clamp01(speed/220));
+        float steeringRate=Mathf.Lerp(4.4f,2.35f,Mathf.Clamp01(speed/220));
         filteredSteer=Mathf.MoveTowards(filteredSteer,steeringTarget,dt*steeringRate);
         wheels[0].steerAngle=filteredSteer*MaximumSteeringAngle;wheels[1].steerAngle=filteredSteer*MaximumSteeringAngle;
         float pedal=driveMode==DriveMode.Normal?Mathf.Pow(throttle,1.55f):driveMode==DriveMode.Track?Mathf.Sqrt(throttle):throttle;
@@ -133,8 +134,9 @@ public class GTCar : MonoBehaviour {
         for(int i=0;i<4;i++){
             var w=wheels[i];bool grounded=w.GetGroundHit(out WheelHit hit);
             float slip=grounded?Mathf.Abs(hit.forwardSlip):0;maxSlip=Mathf.Max(maxSlip,slip,grounded?Mathf.Abs(hit.sidewaysSlip):0);
-            var ff=w.forwardFriction;ff.stiffness=grip*Mathf.Lerp(1,.70f,wetness);w.forwardFriction=ff;
-            var sf=w.sidewaysFriction;sf.stiffness=grip*Mathf.Lerp(1,.69f,wetness);w.sidewaysFriction=sf;
+            float modeGrip=driveMode==DriveMode.Normal?1.09f:driveMode==DriveMode.Sport?1.045f:1f;
+            var ff=w.forwardFriction;ff.stiffness=grip*modeGrip*Mathf.Lerp(1,.70f,wetness);w.forwardFriction=ff;
+            var sf=w.sidewaysFriction;sf.stiffness=grip*modeGrip*Mathf.Lerp(1,.69f,wetness);w.sidewaysFriction=sf;
             float motor=i<2?0:drive*.5f+(i==2?-diff:diff);
             float tcThreshold=tractionControl==AssistLevel.Full?.19f:.34f;
             if(i>=2&&tractionControl!=AssistLevel.Off&&slip>tcThreshold&&throttle>0&&grounded){motor*=Mathf.Clamp(1-(slip-tcThreshold)*(tractionControl==AssistLevel.Full?1.8f:1.1f),.18f,1);tcActive=true;}
@@ -153,11 +155,13 @@ public class GTCar : MonoBehaviour {
         }
         AntiRoll(0,1,8500);AntiRoll(2,3,6800);
         Vector3 velocity=body.linearVelocity;float v=velocity.magnitude;
-        float dragMode=driveMode==DriveMode.Normal?1.08f:driveMode==DriveMode.Track?.94f:1;
-        body.AddForce(-velocity*v*(.5f*1.225f*.862f*dragMode));
+        float dragMode=driveMode==DriveMode.Normal?1.08f:driveMode==DriveMode.Track?.87f:1;
+        float flap=aero?aero.WingAngle:0;
+        float open=Mathf.Clamp01(-flap/18f),airbrake=Mathf.Clamp01(flap/38f);
+        body.AddForce(-velocity*v*(.5f*1.225f*.862f*dragMode*(1-open*.18f+airbrake*.35f)));
         float down=1.30f*v*v;
         body.AddForceAtPosition(-transform.up*down*.38f,transform.TransformPoint(new Vector3(0,0,1.38f)));
-        body.AddForceAtPosition(-transform.up*down*.62f,transform.TransformPoint(new Vector3(0,0,-1.077f)));
+        body.AddForceAtPosition(-transform.up*down*.62f*(1-open*.25f+airbrake*.25f),transform.TransformPoint(new Vector3(0,0,-1.077f)));
         if(v>.1f)body.AddForce(-velocity.normalized*1450*9.81f*.013f);
         if(eye){Vector3 desired=new Vector3(Mathf.Clamp(-local.x*.003f,-.014f,.014f),0,Mathf.Clamp(-longitudinalAcceleration*.002f,-.025f,.025f));headOffset=Vector3.Lerp(headOffset,desired,dt*7);eye.localPosition=new Vector3(-.36f,1.06f,-.86f)+headOffset;}
     }

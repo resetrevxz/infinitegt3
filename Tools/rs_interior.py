@@ -97,8 +97,8 @@ for i in range(24):
   a=i*len(profile)+j;faces.append((a,a+len(profile),a+len(profile)+1,a+1))
 shape('Soft dashboard sweep',verts,faces,race,1)
 cube('Dash lower carbon sweep',(0,.615,.26),(1.60,.105,.18),carbon,.03)
-cube('Driver instrument brow',(-.36,.98,.27),(.73,.072,.30),race,.038)
-for x in [-.72,0]:cube('Instrument hood cheek',(x,.87,.24),(.037,.17,.28),race,.018)
+cube('Upper dash stitched leather rail',(0,.836,.477),(1.49,.027,.048),leather,.013)
+cube('Satin dash reveal',(0,.798,.374),(1.46,.006,.008),silver,.002)
 cube('Lower knee panel',(-.39,.48,.14),(.78,.28,.31),leather,.045)
 cube('Passenger knee panel',(.45,.49,.18),(.69,.23,.28),leather,.04)
 stitch('Dash twin seam',(-.75,.798,.43),(.75,.798,.43),110)
@@ -111,6 +111,8 @@ for x,r in [(-.36,.107),(-.59,.073),(-.13,.073)]:
 for x in [-.71,-.01]:
  cube('Outer instrument glass',(x,.80,.176),(.12,.13,.008),display,.03)
  torus('Outer instrument rim',(x,.801,.179),.07,.006,silver)
+for x in [-.77,-.74,-.71,-.68,-.65]:
+ cube('Instrument bezel fastener',(x,.787,.196),(.004,.004,.002),silver,.001)
 for i in range(15):
  x=-.68+i*.093
  cube('Windshield demister',(x,.868,.59),(.052,.004,.021),black,.002)
@@ -122,12 +124,14 @@ for x in [.24,.59]:
 cube('PCM screen bezel',(.385,.776,.13),(.536,.201,.036),black,.029)
 cube('PCM backing glass',(.385,.781,.123),(.493,.157,.008),display,.012)
 cube('PCM lower accent',(.385,.689,.108),(.42,.003,.003),silver,.001)
+cube('PCM touch ledge',(.385,.682,.105),(.47,.012,.029),leather,.006)
 cube('Center vent frame',(.385,.734,.315),(.52,.12,.053),black,.016)
 for k in range(7):cube('Center vent blade',(.18+k*.067,.738,.29),(.018,.068,.011),silver,.002)
 
 # Driver-focused rising center tunnel, PDK toggle and physical climate controls.
 cube('Tunnel body',(.19,.325,-.32),(.39,.29,1.02),leather,.085)
 cube('Tunnel exposed carbon',(.19,.489,-.26),(.33,.018,.75),carbon,.025)
+cube('Tunnel raised spine',(.19,.506,-.42),(.086,.014,.42),weave,.008)
 cube('Tunnel side rails',(.39,.36,-.27),(.025,.068,.72),silver,.008)
 cube('Tunnel side rails',(-.01,.36,-.27),(.025,.068,.72),silver,.008)
 cube('PDK selector aperture',(.18,.515,-.115),(.115,.015,.19),black,.018)
@@ -151,7 +155,11 @@ for side in [-1,1]:
  cube('Door carbon spear',(side*.773,.675,-.32),(.016,.048,1.01),carbon,.008)
  cube('Door lower soft insert',(side*.80,.46,-.37),(.045,.28,1.15),leather,.03)
  cube('Door pull well',(side*.772,.57,-.28),(.022,.078,.21),black,.013)
+ cube('Door pull satin lip',(side*.760,.612,-.28),(.008,.008,.24),silver,.003)
  rod('Red door pull loop',(side*.752,.58,-.36),(side*.752,.59,-.17),.011,red)
+ for i in range(6):
+  z=-.85+i*.08
+  cube('Door speaker perforation',(side*.759,.462,z),(.003,.014,.03),black,.002)
  cube('Window switch',(side*.756,.72,-.12),(.022,.012,.032),silver,.005)
  rod('A pillar', (side*.84,.80,.77),(side*.70,1.38,-.09),.039,race)
  rod('Side roof seal',(side*.73,1.38,-.08),(side*.78,1.38,-1.19),.035,race)
@@ -181,6 +189,8 @@ rod('Headlight selector dial',(-.67,.738,.281),(-.67,.738,.260),.022,black,20)
 for sx in [-.38,.42]:
  cube('Bucket seat shell',(sx,.51,-1.03),(.49,.68,.25),carbon,.085)
  cube('Seat back Race-Tex',(sx,.53,-.86),(.37,.53,.05),race,.043)
+ for i in range(4):
+  cube('Seat ventilation slot',(sx,.47+i*.085,-.826),(.22,.006,.003),black,.002)
  cube('Shoulder bolster',(sx-.23,.59,-.86),(.10,.40,.10),leather,.039)
  cube('Shoulder bolster',(sx+.23,.59,-.86),(.10,.40,.10),leather,.039)
  cube('Seat base shell',(sx,.30,-.56),(.49,.18,.59),carbon,.07)
