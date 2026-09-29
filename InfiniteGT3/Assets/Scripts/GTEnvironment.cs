@@ -45,15 +45,16 @@ public sealed class GTEnvironment : MonoBehaviour {
   for(int i=0;i<238;i++){
    if(!root)yield break;if(i%12==0&&buildBudget.Elapsed.TotalMilliseconds>3){yield return null;buildBudget.Restart();}
    double z=start+rng.NextDouble()*160;int side=i%2==0?-1:1;float x=side*(6.5f+Mathf.Pow((float)rng.NextDouble(),1.65f)*125);float woods=road.Woodland(z);
+   if(road.poiDirector&&road.poiDirector.SceneryClearance(z,x)>.35f)continue;
    if(side>0&&woods<.32f&&Mathf.Abs(x)>18&&Mathf.Abs(x)<85)continue;if(side<0&&road.Cutting(z)>.65f&&Mathf.Abs(x)<23)continue;
    int species=rng.NextDouble()<(side>0?.25:.16)?2:rng.NextDouble()<.53?1:0;var prefab=trees[Mathf.Min(species,trees.Length-1)];if(!prefab)continue;
    if(Mathf.Abs(x)<32)rootSites.Add(new Vector2(x,(float)(z-start)));var tree=Instantiate(prefab,root);tree.name=species==2?"Broadleaf grove":species==1?"Fir grove":"Pine grove";tree.transform.position=road.SurfacePoint(z,x);tree.transform.rotation=Quaternion.Euler(0,Range(rng,0,360),0);float scale=Range(rng,.7f,1.25f);tree.transform.localScale=new Vector3(scale*Range(rng,.8f,1.2f),scale,scale);
   }
   for(int i=0;i<45;i++){
    if(!root)yield break;if(i%8==0&&buildBudget.Elapsed.TotalMilliseconds>3){yield return null;buildBudget.Restart();}
-   double z=start+rng.NextDouble()*160;float x=(i%2==0?-1:1)*Range(rng,5.4f,38);var prefab=rocks[rng.Next(rocks.Length)];var rock=Instantiate(prefab,root);rock.name="Collidable roadside rock";rock.transform.position=road.SurfacePoint(z,x)-Vector3.up*.08f;rock.transform.rotation=Quaternion.Euler(Range(rng,-8,8),Range(rng,0,360),Range(rng,-8,8));rock.transform.localScale=Vector3.one*Range(rng,.38f,1.8f);
+   double z=start+rng.NextDouble()*160;float x=(i%2==0?-1:1)*Range(rng,5.4f,38);if(road.poiDirector&&road.poiDirector.SceneryClearance(z,x)>.35f)continue;var prefab=rocks[rng.Next(rocks.Length)];var rock=Instantiate(prefab,root);rock.name="Collidable roadside rock";rock.transform.position=road.SurfacePoint(z,x)-Vector3.up*.08f;rock.transform.rotation=Quaternion.Euler(Range(rng,-8,8),Range(rng,0,360),Range(rng,-8,8));rock.transform.localScale=Vector3.one*Range(rng,.38f,1.8f);
   }
-  if(road.Cutting(start+80)>.5f)for(int i=0;i<10;i++){double z=start+rng.NextDouble()*160;var rock=Instantiate(rocks[1+rng.Next(rocks.Length-1)],root);rock.name="Cutting boulder";rock.transform.position=road.SurfacePoint(z,-Range(rng,10,23));rock.transform.rotation=Quaternion.Euler(0,Range(rng,0,360),0);rock.transform.localScale=Vector3.one*Range(rng,2.2f,4);}
+  if(road.Cutting(start+80)>.5f)for(int i=0;i<10;i++){double z=start+rng.NextDouble()*160;float x=-Range(rng,10,23);if(road.poiDirector&&road.poiDirector.SceneryClearance(z,x)>.35f)continue;var rock=Instantiate(rocks[1+rng.Next(rocks.Length-1)],root);rock.name="Cutting boulder";rock.transform.position=road.SurfacePoint(z,x);rock.transform.rotation=Quaternion.Euler(0,Range(rng,0,360),0);rock.transform.localScale=Vector3.one*Range(rng,2.2f,4);}
   // Small cells bound wind work, draw distance and mesh lifetime during streaming/rebasing.
   for(int cell=0;cell<4;cell++){
    double z=start+cell*40;
@@ -73,7 +74,7 @@ public sealed class GTEnvironment : MonoBehaviour {
   foreach(var pair in groups){int vertices=0,indices=0,stems=0;for(int source=0;source<sources.Length;source++)if(batches[source]==pair.Value){vertices+=sources[source].v.Length*count;indices+=sources[source].tris.Length*count;stems+=count;}Reserve(pair.Value,vertices,indices,stems);}
   for(int instance=0;instance<count;instance++){
    if(!root)yield break;if(instance%24==0&&buildBudget.Elapsed.TotalMilliseconds>3){yield return null;buildBudget.Restart();}
-   double z=start+rng.NextDouble()*40;float x=(instance%2==0?-1:1)*(near+Mathf.Pow((float)rng.NextDouble(),1.8f)*extent);float scale=Range(rng,min,max);var pos=road.SurfacePoint(z,x);var matrix=Matrix4x4.TRS(pos,Quaternion.Euler(0,Range(rng,0,360),0),Vector3.one*scale);
+   double z=start+rng.NextDouble()*40;float x=(instance%2==0?-1:1)*(near+Mathf.Pow((float)rng.NextDouble(),1.8f)*extent);if(road.poiDirector&&road.poiDirector.SceneryClearance(z,x)>.35f)continue;float scale=Range(rng,min,max);var pos=road.SurfacePoint(z,x);var matrix=Matrix4x4.TRS(pos,Quaternion.Euler(0,Range(rng,0,360),0),Vector3.one*scale);
    if(name=="Wind bushes"){var hit=new GameObject("Bush woody stem");hit.transform.SetParent(root,false);hit.transform.position=pos+Vector3.up*.20f*scale;var c=hit.AddComponent<CapsuleCollider>();c.radius=.10f*scale;c.height=.4f*scale;}
    var localMatrix=root.worldToLocalMatrix*matrix;for(int source=0;source<sources.Length;source++){var data=sources[source];var batch=batches[source];int first=batch.v.Count;
      for(int index=0;index<data.v.Length;index++){batch.v.Add(localMatrix.MultiplyPoint3x4(data.v[index]));batch.n.Add(matrix.MultiplyVector(data.n[index]).normalized);batch.uv.Add(data.uv[index]);var t=data.t[index];var td=matrix.MultiplyVector(new Vector3(t.x,t.y,t.z)).normalized;batch.tangents.Add(new Vector4(td.x,td.y,td.z,t.w));float height=Mathf.Max(0,data.v[index].y*scale);batch.weights.Add(height*height/Mathf.Max(.2f,data.height*scale));}
@@ -89,7 +90,7 @@ public sealed class GTEnvironment : MonoBehaviour {
  void Ground(Transform root,System.Random rng,double start){
   for(int type=0;type<7;type++){
    var batch=RentBatch();try {int count=type==6?25:22;Capacity(batch.v,count*43);Capacity(batch.uv,count*43);Capacity(batch.tris,count*210);
-   for(int i=0;i<count;i++){double z=start+Range(rng,8,152);float x=(i%2==0?-1:1)*Range(rng,type==6?3.3f:4.3f,type==6?6.8f:27);if(type==5&&rootSites.Count>0){var site=rootSites[rng.Next(rootSites.Count)];x=site.x;z=start+site.y;}if(type!=0&&type!=2&&type!=6&&x < -8&&road.Cutting(z)>.55f)continue;float rx=Range(rng,.7f,type==6?1.2f:2.4f),rz=Range(rng,1.2f,type==6?3.2f:4);AddPatch(batch,z,x,rx,rz,type==6?.022f:.018f,rng);}
+   for(int i=0;i<count;i++){double z=start+Range(rng,8,152);float x=(i%2==0?-1:1)*Range(rng,type==6?3.3f:4.3f,type==6?6.8f:27);if(type==5&&rootSites.Count>0){var site=rootSites[rng.Next(rootSites.Count)];x=site.x;z=start+site.y;}if(road.poiDirector&&road.poiDirector.SceneryClearance(z,x)>.35f)continue;if(type!=0&&type!=2&&type!=6&&x < -8&&road.Cutting(z)>.55f)continue;float rx=Range(rng,.7f,type==6?1.2f:2.4f),rz=Range(rng,1.2f,type==6?3.2f:4);AddPatch(batch,z,x,rx,rz,type==6?.022f:.018f,rng);}
    for(int vertex=0;vertex<batch.v.Count;vertex++)batch.v[vertex]=root.InverseTransformPoint(batch.v[vertex]);var mesh=new Mesh{name="RoadGenerated ground variation"};mesh.SetVertices(batch.v);mesh.SetTriangles(batch.tris,0);mesh.SetUVs(0,batch.uv);mesh.RecalculateNormals();mesh.RecalculateTangents();var go=new GameObject(type==6?"Rain puddles":"Ground cover "+type);go.transform.SetParent(root,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;var renderer=go.AddComponent<MeshRenderer>();renderer.sharedMaterial=type==6?weather.RuntimePuddle:weather.GroundMaterial(type);renderer.shadowCastingMode=ShadowCastingMode.Off;
    }finally{ReturnBatch(batch);}
   }

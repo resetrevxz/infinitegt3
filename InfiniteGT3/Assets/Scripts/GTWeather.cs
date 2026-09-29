@@ -87,7 +87,9 @@ public sealed class GTWeather : MonoBehaviour {
   if(fog){fog.meanFreePath.Override(Mathf.Lerp(1350,245,CloudCover));fog.albedo.Override(Color.Lerp(new Color(.82f,.84f,.78f),new Color(.52f,.63f,.71f),CloudCover));fog.baseHeight.Override(-25);fog.maximumHeight.Override(Mathf.Lerp(180,90,CloudCover));}
   if(clouds){clouds.densityMultiplier.Override(Mathf.Lerp(.28f,.72f,CloudCover));clouds.shapeFactor.Override(Mathf.Lerp(.91f,.48f,CloudCover));clouds.erosionFactor.Override(Mathf.Lerp(.82f,.48f,CloudCover));clouds.bottomAltitude.Override(Mathf.Lerp(1700,720,CloudCover));clouds.altitudeRange.Override(Mathf.Lerp(650,1100,CloudCover));}
   }
-  if(appliedRain!=RainAmount){appliedRain=RainAmount;if(session.rain){var e=session.rain.emission;e.rateOverTime=RainAmount*1500;if(RainAmount>.005f&&!session.rain.isPlaying)session.rain.Play();else if(RainAmount<=.005f&&session.rain.isPlaying)session.rain.Stop();}}
+  float shelter=session.poiDirector&&session.poiDirector.CurrentDefinition&&session.poiDirector.CurrentDefinition.blocksRain?session.poiDirector.CurrentWeight:0;
+  float visibleRain=RainAmount*(1-shelter);
+  if(appliedRain!=visibleRain){appliedRain=visibleRain;if(session.rain){var e=session.rain.emission;e.rateOverTime=visibleRain*1500;if(visibleRain>.005f&&!session.rain.isPlaying)session.rain.Play();else if(visibleRain<=.005f&&session.rain.isPlaying)session.rain.Stop();}}
   if(appliedWind!=WindVelocity){appliedWind=WindVelocity;Shader.SetGlobalVector("_GTWind",new Vector4(appliedWind.x,appliedWind.y,appliedWind.z,WindSpeed));if(session.rain){var velocity=session.rain.velocityOverLifetime;velocity.enabled=true;velocity.space=ParticleSystemSimulationSpace.World;velocity.x=appliedWind.x*.55f;velocity.z=appliedWind.z*.55f;}}
   lightning.intensity=flash*95000;
  }

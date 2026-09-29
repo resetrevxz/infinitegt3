@@ -150,6 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTRoad
   environment: {fileID: 26479136}
+  poiDirector: {fileID: 1250198362}
   car: {fileID: 334261993}
   asphalt: {fileID: 2100000, guid: 87f539b331a6b3241afe683239c0a0a7, type: 2}
   shoulder: {fileID: 2100000, guid: 68799856545685c44b953f368b6ae200, type: 2}
@@ -1591,6 +1592,12 @@ Transform:
   - {fileID: 1449312536}
   - {fileID: 1083977768}
   - {fileID: 801952883}
+  - {fileID: 1279204368}
+  - {fileID: 1209769838}
+  - {fileID: 545922148}
+  - {fileID: 2123390732}
+  - {fileID: 926311132}
+  - {fileID: 1980045363}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &334261996
@@ -2587,12 +2594,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 545922147}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.38, y: 0.609, z: 0.385}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.3799997, y: 0.60900044, z: 0.38499492}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1449312536}
+  m_Father: {fileID: 334261995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &545922149
 MonoBehaviour:
@@ -3470,12 +3477,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 926311131}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.1, y: 0.685, z: -0.04}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.10000193, y: 0.6850005, z: -0.04001532}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1449312536}
+  m_Father: {fileID: 334261995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &926311133
 MonoBehaviour:
@@ -4277,12 +4284,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1209769837}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.19, y: 0.512, z: 0.025}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.19000196, y: 0.5119999, z: 0.025013559}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1449312536}
+  m_Father: {fileID: 334261995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1209769839
 MonoBehaviour:
@@ -4419,6 +4426,9 @@ GameObject:
   - component: {fileID: 1250198360}
   - component: {fileID: 1250198359}
   - component: {fileID: 1250198361}
+  - component: {fileID: 1250198363}
+  - component: {fileID: 1250198362}
+  - component: {fileID: 1250198364}
   m_Layer: 0
   m_Name: Drive session
   m_TagString: Untagged
@@ -4441,6 +4451,8 @@ MonoBehaviour:
   weather: {fileID: 1250198361}
   car: {fileID: 334261993}
   road: {fileID: 26479134}
+  driveMeter: {fileID: 1250198363}
+  poiDirector: {fileID: 1250198362}
   sun: {fileID: 2137937239}
   atmosphere: {fileID: 295626719}
   rain: {fileID: 1885763344}
@@ -4498,6 +4510,64 @@ MonoBehaviour:
   dryDuration: {x: 100, y: 210}
   rainDuration: {x: 75, y: 155}
   transitionSeconds: 38
+--- !u!114 &1250198362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1250198358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e0b859cf97a641428078f4615edf4bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTPOIDirector
+  road: {fileID: 26479134}
+  meter: {fileID: 1250198363}
+  session: {fileID: 1250198359}
+  definitions:
+  - {fileID: 11400000, guid: edce85ef6ab0c074680809675c370e59, type: 2}
+  - {fileID: 11400000, guid: c509bf697721293449ba2e8899ab72c7, type: 2}
+  - {fileID: 11400000, guid: 1a1bb9cc33bc94e4c8fe0075bfe16c6b, type: 2}
+  - {fileID: 11400000, guid: c2b286976d361b74cb461b7add596c40, type: 2}
+  - {fileID: 11400000, guid: c1faaf4a102d90e4c8b005dc01f6ff57, type: 2}
+  - {fileID: 11400000, guid: 0dd9c12034130e547a86d17bf527eb51, type: 2}
+  - {fileID: 11400000, guid: 06cf443972cf16e4d9a58e4482066d28, type: 2}
+  seed: 9922022
+  normalStretchMetres: {x: 430, y: 780}
+  planAheadMetres: 3000
+  unlockAllForReview: 0
+--- !u!114 &1250198363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1250198358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14e292d11b9bc04ca8e20e60fecb3fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTDriveMeter
+  unitsPerWorldMeter: 0.1
+  road: {fileID: 26479134}
+  session: {fileID: 1250198359}
+--- !u!114 &1250198364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1250198358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e06fe3fa469b53141b24c02def3b4f2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTPOIHUD
+  session: {fileID: 1250198359}
+  meter: {fileID: 1250198363}
+  director: {fileID: 1250198362}
+  showReviewTools: 0
 --- !u!1 &1279204367
 GameObject:
   m_ObjectHideFlags: 0
@@ -4524,12 +4594,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1279204367}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.12, y: 0.512, z: 0.025}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.11999512, y: 0.5120007, z: 0.024957038}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1449312536}
+  m_Father: {fileID: 334261995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1279204369
 MonoBehaviour:
@@ -5247,25 +5317,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dd835d558db6434d8baf82bce07d7a0, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1279204368}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dd835d558db6434d8baf82bce07d7a0, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1209769838}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dd835d558db6434d8baf82bce07d7a0, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 545922148}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dd835d558db6434d8baf82bce07d7a0, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2123390732}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dd835d558db6434d8baf82bce07d7a0, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 926311132}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dd835d558db6434d8baf82bce07d7a0, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1980045363}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2dd835d558db6434d8baf82bce07d7a0, type: 3}
 --- !u!4 &1449312536 stripped
@@ -10010,12 +10062,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1980045362}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.67, y: 0.738, z: 0.292}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.6699985, y: 0.73799896, z: 0.29205024}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1449312536}
+  m_Father: {fileID: 334261995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1980045364
 MonoBehaviour:
@@ -10433,12 +10485,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2123390731}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.6, y: 0.685, z: -0.04}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.60000354, y: 0.6850008, z: -0.04003807}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1449312536}
+  m_Father: {fileID: 334261995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2123390733
 MonoBehaviour:

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace InfiniteGT {
 public class GTRoad : MonoBehaviour {
- public GTEnvironment environment; public GTCar car; public Material asphalt, shoulder, meadow, rock, marking, postWhite, postBlack, guardrail;
+ public GTEnvironment environment; public GTPOIDirector poiDirector; public GTCar car; public Material asphalt, shoulder, meadow, rock, marking, postWhite, postBlack, guardrail;
  public GameObject treePrefab, fernPrefab, rockPrefab; public double origin; public bool endless=true,calibration; public int rebaseCount, chunksBuilt; public float wetness;
  public Material terrainSurface;
  public const int ChunkLength=160; public const float Width=6.2f;
@@ -35,7 +35,8 @@ public class GTRoad : MonoBehaviour {
   float n=Mathf.PerlinNoise((float)(z%100000)*.006f+31,a*.024f);
   float near=x<0? (3+Cutting(z)*15)*(1-Mathf.Exp(-Mathf.Max(0,a-5)/18)) : -Mathf.Min(28,Mathf.Max(0,a-9)*.24f)*(1-Woodland(z)*.65f);
   float ridge=Mathf.SmoothStep(0,1,Mathf.InverseLerp(90,740,a))*(95+155*Mathf.PerlinNoise((float)(z%100000)*.0014f+77,a*.002f));
-  return -.09f+verge*(near+n*2.3f)+ridge;
+  float result=-.09f+verge*(near+n*2.3f)+ridge;
+  return poiDirector?poiDirector.TerrainHeight(z,x,result):result;
  }
  public Vector3 TerrainPoint(double z,float x){
   // Far terrain uses world-aligned sections, avoiding folded meshes on the outside of a bend.
@@ -61,10 +62,21 @@ public class GTRoad : MonoBehaviour {
  void Update(){if(!car)return; int current=(int)Math.Floor(RouteDistance/ChunkLength);
    if(endless){for(int i=current-3;i<=current+10;i++){if(!chunks.ContainsKey(i)){Create(i);break;}}
    int remove=int.MinValue;foreach(var c in chunks)if(c.Key<current-4||c.Key>current+12){remove=c.Key;break;}
-   if(remove!=int.MinValue){var g=chunks[remove];foreach(var f in g.GetComponentsInChildren<MeshFilter>())if(f.sharedMesh&&f.sharedMesh.name.StartsWith("RoadGenerated"))Destroy(f.sharedMesh);Destroy(g);chunks.Remove(remove);surfaces.Remove(remove);}}
+   if(remove!=int.MinValue){var g=chunks[remove];g.SetActive(false);if(poiDirector)poiDirector.ReleaseChunk(remove);foreach(var f in g.GetComponentsInChildren<MeshFilter>(true))if(f.sharedMesh&&f.sharedMesh.name.StartsWith("RoadGenerated"))Destroy(f.sharedMesh);Destroy(g);chunks.Remove(remove);surfaces.Remove(remove);}}
    if(Mathf.Abs(car.body.position.z)>3000){float shift=Mathf.Floor(car.body.position.z/1000)*1000;origin+=shift;Vector3 delta=new Vector3(0,0,shift);var shifted=car.body.position-delta;car.body.position=shifted;car.transform.position=shifted;foreach(var c in chunks)c.Value.transform.position-=delta;foreach(var traffic in FindObjectsByType<GTTraffic>(FindObjectsSortMode.None))traffic.Rebase(delta);rebaseCount++;Physics.SyncTransforms();}
  }
  public void ResetCar(){double z=RouteDistance;var p=Lane(z,1.55f);car.body.position=p+Vector3.up*.55f;car.body.rotation=Quaternion.LookRotation(Tangent(z));car.body.linearVelocity=Vector3.zero;car.body.angularVelocity=Vector3.zero;car.gear=1;car.rpm=1000;Physics.SyncTransforms();}
+ public void RefreshPOI(){if(!poiDirector)return;foreach(var chunk in chunks)poiDirector.DecorateChunk(chunk.Value.transform,chunk.Key);}
+ // Review-only path: existing streamed terrain/scenery must be regenerated when
+ // a POI is forced into chunks that were already built as normal road.
+ public void RebuildPOIChunks(double from,double to){
+  int first=(int)Math.Floor(from/ChunkLength),last=(int)Math.Floor(to/ChunkLength);
+  for(int i=first;i<=last;i++)if(chunks.TryGetValue(i,out var old)){
+   old.SetActive(false);if(poiDirector)poiDirector.ReleaseChunk(i);
+   foreach(var filter in old.GetComponentsInChildren<MeshFilter>(true))if(filter.sharedMesh&&filter.sharedMesh.name.StartsWith("RoadGenerated"))Destroy(filter.sharedMesh);
+   Destroy(old);chunks.Remove(i);surfaces.Remove(i);Create(i);
+  }
+ }
  GameObject MeshObject(string name,Transform parent,List<Vector3> v,List<int> tri,List<Vector2> uv,Material mat,bool collider=false){var m=new Mesh{name="RoadGenerated "+name};m.indexFormat=v.Count<=65535?UnityEngine.Rendering.IndexFormat.UInt16:UnityEngine.Rendering.IndexFormat.UInt32;m.SetVertices(v);m.SetTriangles(tri,0);m.SetUVs(0,uv);m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();var g=new GameObject(name);g.transform.SetParent(parent,false);g.AddComponent<MeshFilter>().sharedMesh=m;g.AddComponent<MeshRenderer>().sharedMaterial=mat;if(collider)g.AddComponent<MeshCollider>().sharedMesh=m;return g;}
  void Strip(Transform parent,int index,string name,float left,float right,Material material,bool collider,float lift=0){
   var v=new List<Vector3>(82);var t=new List<int>(240);var u=new List<Vector2>(82);double start=(double)index*ChunkLength;var surface=surfaces[index];
@@ -74,7 +86,7 @@ public class GTRoad : MonoBehaviour {
  Color GroundBlend(double z,float x){
   float noise=Mathf.PerlinNoise((float)(z%100000)*.037f+17,x*.059f+91);float macro=Mathf.PerlinNoise((float)(z%100000)*.008f+57,x*.016f+13);float edge=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.7f,7.6f,Mathf.Abs(x)));float slope=Mathf.Abs(TerrainHeight(z,x+.5f)-TerrainHeight(z,x-.5f));float stone=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.9f,slope))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(7,16,Mathf.Abs(x)));float litter=Mathf.Clamp01(edge*.92f+Mathf.SmoothStep(0,.60f,Mathf.InverseLerp(.45f,.8f,noise))+.20f*(1-macro));return new Color(litter,stone,0,1);
  }
- void Create(int index){var root=new GameObject("Route "+index);root.transform.SetParent(transform,false);chunks[index]=root;chunksBuilt++;
+ void Create(int index){if(poiDirector)poiDirector.EnsurePlannedThrough((index+1d)*ChunkLength);var root=new GameObject("Route "+index);root.transform.SetParent(transform,false);chunks[index]=root;chunksBuilt++;
   var surfaceGrid=new GTChunkSurface(this,index,terrainSurface?GroundBlend:(Func<double,float,Color>)null);surfaces.Add(index,surfaceGrid);
   Strip(root.transform,index,"Asphalt",-3.1f,3.1f,asphalt,true);
   Strip(root.transform,index,"Gravel west",-3.7f,-3.1f,shoulder,true,-.025f);Strip(root.transform,index,"Gravel east",3.1f,3.7f,shoulder,true,-.025f);
@@ -112,7 +124,7 @@ public class GTRoad : MonoBehaviour {
   if(Cutting(start+80)>.5f)Scatter(root.transform,index,rockPrefab,13,8,17,.8f,1.85f,762,-1);
   }
   for(int j=0;j<4;j++)for(int side=-1;side<=1;side+=2){
-   double z=start+j*40;var p=Lane(z,side*3.8f);var q=Quaternion.LookRotation(Tangent(z));
+   double z=start+j*40;if(poiDirector&&poiDirector.SceneryClearance(z,side*3.8f)>.5f)continue;var p=Lane(z,side*3.8f);var q=Quaternion.LookRotation(Tangent(z));
    Prop(root.transform,"Delineator",p+Vector3.up*.48f,new Vector3(.10f,.96f,.10f),postWhite,q);
    Prop(root.transform,"Black reflector panel",p+Vector3.up*.80f,new Vector3(.106f,.21f,.106f),postBlack,q);
    Prop(root.transform,"Reflective insert",p+Vector3.up*.81f-Tangent(z)*.055f,new Vector3(.046f,.075f,.008f),marking,q);
@@ -122,10 +134,11 @@ public class GTRoad : MonoBehaviour {
   if(Cutting(start+80)>.55f)Rail(root.transform,start,-1);
   for(int j=0;j<4;j++){
    double z=start+j*40;float curve=Vector3.SignedAngle(Tangent(z-15),Tangent(z+15),Vector3.up);
-   if(Mathf.Abs(curve)>4.3f)Chevron(root.transform,z,curve>0?-1:1,curve>0);
+   if(Mathf.Abs(curve)>4.3f&&(!poiDirector||poiDirector.SceneryClearance(z,4.3f)<.5f))Chevron(root.transform,z,curve>0?-1:1,curve>0);
   }
   // Keep every box and collider, but submit repeated road furniture in small cells.
   foreach(var pair in furniture){var mesh=new Mesh{name="RoadGenerated road furniture"};mesh.CombineMeshes(pair.Value.ToArray(),true,true);var go=new GameObject("Road furniture cell "+pair.Key.cell);go.transform.SetParent(root.transform,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=pair.Key.material;}furniture.Clear();
+  if(poiDirector)poiDirector.DecorateChunk(root.transform,index);
  }
  void Rail(Transform parent,double start,int side){
   var v=new List<Vector3>();var tri=new List<int>();var uv=new List<Vector2>();
@@ -134,10 +147,10 @@ public class GTRoad : MonoBehaviour {
   for(int i=0;i<=40;i++){
    double z=start+i*4;var p=Lane(z,side*3.95f);
    for(int k=0;k<5;k++){v.Add(p+Vector3.up*y[k]+Right(z)*(side*depth[k]));uv.Add(new Vector2((float)(z%1600),k*.1f));
-    if(i<40&&k<4){int a=i*5+k;if(side>0)GTMeshTopology.AddQuad(tri,a,a+5,a+1,a+6);else {GTMeshTopology.AddTriangle(tri,a+1,a+5,a);GTMeshTopology.AddTriangle(tri,a+6,a+5,a+1);}}}
-   if(i%2==0)Prop(parent,"Galvanized rail post",p+Vector3.up*.37f,new Vector3(.07f,.8f,.09f),guardrail,Quaternion.LookRotation(Tangent(z)));
+    if(i<40&&k<4&&(!poiDirector||poiDirector.SceneryClearance(z,side*3.95f)<.5f)){int a=i*5+k;if(side>0)GTMeshTopology.AddQuad(tri,a,a+5,a+1,a+6);else {GTMeshTopology.AddTriangle(tri,a+1,a+5,a);GTMeshTopology.AddTriangle(tri,a+6,a+5,a+1);}}}
+   if(i%2==0&&(!poiDirector||poiDirector.SceneryClearance(z,side*3.95f)<.5f))Prop(parent,"Galvanized rail post",p+Vector3.up*.37f,new Vector3(.07f,.8f,.09f),guardrail,Quaternion.LookRotation(Tangent(z)));
   }
-  MeshObject("W beam crash barrier",parent,v,tri,uv,guardrail,true);
+  if(tri.Count>0)MeshObject("W beam crash barrier",parent,v,tri,uv,guardrail,true);
  }
  void Chevron(Transform parent,double z,int side,bool right){
   var p=Lane(z,side*4.35f)+Vector3.up*1.25f;var q=Quaternion.LookRotation(Tangent(z));

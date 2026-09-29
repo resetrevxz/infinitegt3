@@ -102,6 +102,7 @@ public sealed class GTCockpitControls : MonoBehaviour {
     void Sound(AudioClip clip,float level){if(clip&&source)source.PlayOneShot(clip,level);}
     void SetLamp(Renderer[] lamps,bool on){
         if(lamps==null)return;
+        if(block==null)block=new MaterialPropertyBlock();
         foreach(var lamp in lamps){if(!lamp)continue;lamp.GetPropertyBlock(block);block.SetColor(Emission,new Color(1,.3f,.005f)*(on?1800:0));block.SetColor(BaseColor,on?new Color(1,.52f,.04f):new Color(.33f,.12f,.005f));lamp.SetPropertyBlock(block);}
     }
 }

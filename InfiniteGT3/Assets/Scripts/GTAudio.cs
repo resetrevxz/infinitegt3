@@ -13,7 +13,8 @@ public class GTAudio:MonoBehaviour {
  public int ImpactSounds {get;private set;}
  AudioSource[] load,coast;
  AudioSource intake,wind,rolling,scrub,gravel,rain,mechanical;
- AudioLowPassFilter engineFilter;
+ AudioLowPassFilter engineFilter,cabinFilter;
+ AudioEchoFilter tunnelEcho;
  float engineLoad,offroad,impactCooldown,suspensionCooldown,previousVerticalSpeed;
  int previousGear;
  bool ready;
@@ -23,9 +24,11 @@ public class GTAudio:MonoBehaviour {
   load=new AudioSource[bank.rpm.Length];coast=new AudioSource[bank.rpm.Length];
   for(int i=0;i<load.Length;i++){load[i]=Loop(engineRoot,bank.load[i]);coast[i]=Loop(engineRoot,bank.coast[i]);}
   engineFilter=engineRoot.AddComponent<AudioLowPassFilter>();engineFilter.cutoffFrequency=7000;
+  tunnelEcho=engineRoot.AddComponent<AudioEchoFilter>();tunnelEcho.delay=170;tunnelEcho.decayRatio=.24f;tunnelEcho.dryMix=1;tunnelEcho.wetMix=0;
   intake=Loop(gameObject,bank.intake);wind=Loop(gameObject,bank.wind);rolling=Loop(gameObject,bank.rolling);
   scrub=Loop(gameObject,bank.scrub);gravel=Loop(gameObject,bank.gravel);rain=Loop(gameObject,bank.rain);
   mechanical=gameObject.AddComponent<AudioSource>();mechanical.playOnAwake=false;mechanical.spatialBlend=0;mechanical.priority=32;
+  cabinFilter=gameObject.AddComponent<AudioLowPassFilter>();cabinFilter.cutoffFrequency=22000;
   previousGear=car.gear;ready=true;
  }
  AudioSource Loop(GameObject parent,AudioClip clip){
@@ -49,7 +52,10 @@ public class GTAudio:MonoBehaviour {
    Volume(coast[i],weight*unloaded*session.engineVolume*.40f*drive,dt,18);
    EngineLevel+=load[i].volume+coast[i].volume;
   }
-  engineFilter.cutoffFrequency=Mathf.Lerp(3400,9500,engineLoad);
+  float tunnel=session.poiDirector&&session.poiDirector.CurrentDefinition&&session.poiDirector.CurrentDefinition.blocksRain?session.poiDirector.CurrentWeight:0;
+  engineFilter.cutoffFrequency=Mathf.Lerp(3400,9500,engineLoad)*Mathf.Lerp(1,.69f,tunnel);
+  tunnelEcho.wetMix=Mathf.Lerp(tunnelEcho.wetMix,tunnel*.23f,1-Mathf.Exp(-dt*4));
+  cabinFilter.cutoffFrequency=Mathf.Lerp(22000,5100,tunnel);
   Volume(intake,Mathf.Pow(engineLoad,1.5f)*Mathf.InverseLerp(1800,8500,car.rpm)*session.engineVolume*.20f*drive,dt);
   intake.pitch=.75f+car.rpm/14000;
   WindLevel=(session.weather?session.weather.WindSpeed/12*.14f*session.environmentVolume*drive:0)+Mathf.Pow(Mathf.Clamp01(car.speed/280),1.7f)*session.environmentVolume*.64f*drive;

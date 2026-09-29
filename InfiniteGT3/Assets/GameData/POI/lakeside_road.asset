@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24b676d6873a6254eaae0d5c1951dd68, type: 3}
+  m_Name: lakeside_road
+  m_EditorClassIdentifier: Assembly-CSharp::InfiniteGT.GTPOIDefinition
+  id: lakeside_road
+  displayName: Lakeside road
+  unlockThreshold: 700
+  weightRamp: 220
+  baseWeight: 1
+  bodyLengthRange: {x: 250, y: 420}
+  leadInMetres: 110
+  leadOutMetres: 110
+  cooldownWorldMetres: 1900
+  allowedPredecessors: []
+  allowedSuccessors: []
+  environmentProfile: {fileID: 0}
+  kitPrefab: {fileID: 4252590582938671775, guid: aae76bae8ffff394fb80aa41e2e615f5, type: 3}
+  ambientAudio: {fileID: 0}
+  biomeTags: []
+  nearSceneryClearance: 0
+  terrainCutHeight: -0.3
+  terrainBermHeight: 0
+  terrainBermBand: {x: 8, y: 20, z: 80}
+  blocksRain: 0
+  availableForSelection: 0

@@ -11,6 +11,21 @@ public static class RSCockpitAuthoring {
     const string Art="Assets/Art/Models/";
     const string Data="Assets/GameData/RSInterior/";
 
+    [MenuItem("Infinite GT/Repair RS cabin switch hitboxes")]
+    public static void RepairSwitchColliders(){
+        if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play mode first.");
+        var car=UnityEngine.Object.FindFirstObjectByType<GTCar>();
+        if(!car)throw new InvalidOperationException("GT vehicle missing.");
+        var cabin=car.transform.Find("RS interactive interior");
+        if(!cabin)throw new InvalidOperationException("RS interior missing.");
+        foreach(var control in cabin.GetComponentsInChildren<GTCockpitSwitch>(true)){
+            control.transform.SetParent(car.transform,true);
+            control.transform.localScale=Vector3.one;
+        }
+        EditorSceneManager.MarkSceneDirty(car.gameObject.scene);
+        EditorSceneManager.SaveScene(car.gameObject.scene);
+    }
+
     [MenuItem("Infinite GT/Install RS interactive cockpit")]
     public static void Apply(){
         if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play mode before installing the cockpit.");
@@ -22,6 +37,8 @@ public static class RSCockpitAuthoring {
         var mirrors=car.GetComponent<GTRearMirror>();
         if(!oldCockpit||!mirrors||!mirrors.mirror)
             throw new InvalidOperationException("The original cockpit and live mirror surfaces must be present.");
+        foreach(var oldControl in car.GetComponentsInChildren<GTCockpitSwitch>(true))
+            if(oldControl.transform.parent==car.transform)UnityEngine.Object.DestroyImmediate(oldControl.gameObject);
         Directory.CreateDirectory(Data);
         foreach(var file in new[]{"RSInterior.fbx","RSSteering.fbx"}){
             var importer=AssetImporter.GetAtPath(Art+file) as ModelImporter;
@@ -58,12 +75,13 @@ public static class RSCockpitAuthoring {
         Switch(wheel.transform,"TC ESC rotary",new Vector3(-.085f,-.065f,-.048f),new Vector3(.060f,.052f,.055f),GTCockpitSwitch.Action.Assists);
         Switch(wheel.transform,"Differential rotary",new Vector3(.085f,-.065f,-.048f),new Vector3(.060f,.052f,.055f),GTCockpitSwitch.Action.Differential);
         Switch(wheel.transform,"Aero button",new Vector3(0,-.115f,-.063f),new Vector3(.053f,.035f,.042f),GTCockpitSwitch.Action.Aero);
-        Switch(cabin.transform,"ABS console key",new Vector3(.12f,.512f,.025f),new Vector3(.060f,.044f,.045f),GTCockpitSwitch.Action.ABS);
-        Switch(cabin.transform,"Lane guidance key",new Vector3(.19f,.512f,.025f),new Vector3(.060f,.044f,.045f),GTCockpitSwitch.Action.LaneGuide);
-        Switch(cabin.transform,"Hazard switch",new Vector3(.38f,.609f,.385f),new Vector3(.065f,.055f,.06f),GTCockpitSwitch.Action.Hazard);
-        Switch(cabin.transform,"Left indicator stalk",new Vector3(-.60f,.685f,-.04f),new Vector3(.13f,.050f,.08f),GTCockpitSwitch.Action.LeftSignal);
-        Switch(cabin.transform,"Right indicator stalk",new Vector3(-.10f,.685f,-.04f),new Vector3(.13f,.050f,.08f),GTCockpitSwitch.Action.RightSignal);
-        Switch(cabin.transform,"Headlight switch",new Vector3(-.67f,.738f,.292f),new Vector3(.095f,.058f,.072f),GTCockpitSwitch.Action.Headlights);
+        // Keep hitboxes under the positive-scale vehicle root; the art is mirrored.
+        Switch(car.transform,"ABS console key",new Vector3(.12f,.512f,.025f),new Vector3(.060f,.044f,.045f),GTCockpitSwitch.Action.ABS);
+        Switch(car.transform,"Lane guidance key",new Vector3(.19f,.512f,.025f),new Vector3(.060f,.044f,.045f),GTCockpitSwitch.Action.LaneGuide);
+        Switch(car.transform,"Hazard switch",new Vector3(.38f,.609f,.385f),new Vector3(.065f,.055f,.06f),GTCockpitSwitch.Action.Hazard);
+        Switch(car.transform,"Left indicator stalk",new Vector3(-.60f,.685f,-.04f),new Vector3(.13f,.050f,.08f),GTCockpitSwitch.Action.LeftSignal);
+        Switch(car.transform,"Right indicator stalk",new Vector3(-.10f,.685f,-.04f),new Vector3(.13f,.050f,.08f),GTCockpitSwitch.Action.RightSignal);
+        Switch(car.transform,"Headlight switch",new Vector3(-.67f,.738f,.292f),new Vector3(.095f,.058f,.072f),GTCockpitSwitch.Action.Headlights);
         var oldLamps=car.transform.Find("RS signal lamps");if(oldLamps)UnityEngine.Object.DestroyImmediate(oldLamps.gameObject);
         var lampRoot=new GameObject("RS signal lamps");lampRoot.transform.SetParent(car.transform,false);
         var amber=Material("RS amber lens",new Color(.36f,.12f,.002f),.72f,.05f);
@@ -120,7 +138,7 @@ public static class RSCockpitAuthoring {
     }
     static void Switch(Transform parent,string name,Vector3 position,Vector3 size,GTCockpitSwitch.Action action){
         var go=new GameObject(name);go.layer=8;go.transform.SetParent(parent,false);
-        go.transform.localPosition=parent.name=="RS interactive interior"?new Vector3(-position.x,position.y,position.z):position;
+        go.transform.localPosition=position;
         var collider=go.AddComponent<BoxCollider>();collider.size=size;go.AddComponent<GTCockpitSwitch>().action=action;
     }
     static Renderer Lamp(Transform parent,string name,Vector3 position,Material mat){
